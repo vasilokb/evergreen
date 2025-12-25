@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-2-alter-table-loan-deal-2025-05-13
+      author: Zinakov Sergey
+      changes:
+        - modifyDataType:
+            tableName: loan_deal
+            columnName: credit_number
+            newDataType: VARCHAR(17)

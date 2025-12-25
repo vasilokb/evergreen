@@ -1,0 +1,63 @@
+serviceName: authorization-server
+namespace: dev
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/authorization-server/authorization-server
+  tag: ""
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: authorization-config
+secretName: authorization-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "250m"    
+    memory: "512Mi" 
+  limits:
+    cpu: "500m"    
+    memory: "1200Mi" 
+fluentBitResources:
+  requests:
+    cpu: "50m"    
+    memory: "64Mi" 
+  limits:
+    cpu: "200m"   
+    memory: "256Mi" 
+probes:
+  liveness:
+    httpGet:
+      path: /api/auth/health  
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    httpGet:
+      path: /api/auth/health  
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+postgres:
+  configMapName: postgresql-config
+  db: YXV0aG9yaXphdGlvbl9kYg==
+  user: YXV0aG9yaXphdGlvbl91c2Vy
+  password: c2VjdXJlX3Bhc3N3b3JkMTIz
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30001
+kafka:
+  bootstrapServers: kafka-0.kafka.dev.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: authorization-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

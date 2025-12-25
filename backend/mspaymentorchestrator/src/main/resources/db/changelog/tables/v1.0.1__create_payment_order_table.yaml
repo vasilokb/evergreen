@@ -1,0 +1,79 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_payment_order_table
+      author: Pyshkov Konstantin
+      comment: Create payment_order table
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: payment_order
+      changes:
+        - createTable:
+            tableName: payment_order
+            schemaName: public
+            remarks: Хранит основной входной документ от UI
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_payment_order
+                  remarks: Уникальный идентификатор платежного ордера
+              - column:
+                  name: client_id
+                  type: UUID
+                  remarks: Идентификатор клиента
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: "READY_TO_CHECK"
+                  constraints:
+                    nullable: false
+                  remarks: Текущий статус ордера (READY_TO_CHECK, READY_TO_PAYMENT, DENIED, ERROR, EXECUTED)
+              - column:
+                  name: client_account
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+                  remarks: Счёт клиента. Должен содержать только цифры, состоит из 20 символов
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+                  remarks: Дата создания записи
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  remarks: Дата последнего обновления
+              - column:
+                  name: requested_amount
+                  type: DECIMAL(15,2)
+                  constraints:
+                    nullable: false
+                  remarks: Сумма по ордеру
+              - column:
+                  name: deal_id
+                  type: UUID
+                  remarks: Идентификатор кредитного договора
+              - column:
+                  name: source
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+                  remarks: Источник поступления ордера (UI, API, RETRY, KARTOTEKA)
+              - column:
+                  name: purpose
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                  remarks: Цель перевода
+              - column:
+                  name: is_from_kartoteka
+                  type: BOOLEAN
+                  defaultValue: false
+                  constraints:
+                    nullable: false
+                  remarks: Признак того, что ордер попал из картотеки (TRUE, FALSE)

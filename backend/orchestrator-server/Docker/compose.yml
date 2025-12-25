@@ -1,0 +1,23 @@
+services:
+  orchestrator-server:
+    container_name: orchestrator-server
+    image: cr.yandex/crpqhm9qhte79o09rkl7/orchestrator-server/orchestrator-server:test
+    ports:
+      - "30018:8080"
+    volumes:
+      - /home/gitlab-runner/.docker/config.json:/root/.docker/config.json  # Подхватывает yandex secrets
+    environment:
+      - ORCHESTRATOR_SERVER_PORT=8080
+      - POSTGRES_HOST=postgresql
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${PG_ORCHESTRATOR_DB_USER}
+      - POSTGRES_PASSWORD=${PG_ORCHESTRATOR_DB_PASSWORD}
+      - POSTGRES_DB=${PG_ORCHESTRATOR_DB_NAME}
+    networks:
+      - dbnet
+    restart: always
+
+networks:
+  dbnet:
+    external: true
+    name: dbnet

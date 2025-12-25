@@ -1,0 +1,32 @@
+serviceName: limit-server
+namespace: dev
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/limit-server/limit-server
+  tag: develop
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: limit-config
+secretName: limit-postgres-secret
+imagePullSecret: yandex
+postgres:
+  configMapName: postgresql-config
+  db: bGltaXRfZGI=
+  user: bGltaXRfdXNlcg==
+  password: c2VjdXJlX3Bhc3N3b3JkMTIz
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30004
+kafka:
+  bootstrapServers: kafka-0.kafka.dev.svc.cluster.local:9092
+env:
+  - name: logging.file.name
+    valueFrom:
+      configMapKeyRef:
+        name: limit-config
+        key: logging.file.name
+  - name: logging.config
+    value: file:/app/logback spring.xml

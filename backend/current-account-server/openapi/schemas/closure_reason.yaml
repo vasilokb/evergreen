@@ -1,0 +1,20 @@
+components:
+  schemas:
+
+    ID:
+      description: Уникальный идентификатор значения обеспечения обязательств
+      type: integer
+      format: int32
+      example: 1
+
+    Name:
+      description: Короткое наименование причины закрытия счёта. Используется для программной обработки. Максимум 100 символов.
+      type: string
+      pattern: "^[a-zA-Z_]{1,100}$"
+      example: "no_transactions"
+
+    Description:
+      description: Полное наименование причин закрытия счета.Предназначено для отображения пользователям. Максимум 255 символов.
+      type: string
+      pattern: "^[a-zA-Zа-яА-Я(),.-_ ]{1,255}$"
+      example: "Отсутствие движений по счету"

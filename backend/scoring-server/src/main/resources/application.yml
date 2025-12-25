@@ -1,0 +1,56 @@
+server:
+  port: ${SCORING-SERVER_PORT:8080}
+
+spring:
+  application.name: scoring-server
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:/db.changelog/db.changelog-master.yaml
+
+monthly:
+  update: 0 0 2 1 * *
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: DEBUG
+    org:
+      springframework:
+        orm:
+          jpa: DEBUG
+          jpa.JpaTransactionManager: DEBUG
+          transaction: DEBUG
+          transaction.interceptor: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: DEBUG
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+feign:
+  client:
+    config:
+      default: # Настройки по умолчанию для всех Feign-клиентов
+        connectTimeout: 5000  # Таймаут подключения (мс)
+        readTimeout: 10000   # Таймаут чтения (мс)
+        loggerLevel: basic   # Уровень логирования (none, basic, full)
+      gateway-service: # Конкретные настройки для клиента gateway-service
+        url: http://${GATEWAY_HOST:localhost}:${GATEWAY_PORT:8081}

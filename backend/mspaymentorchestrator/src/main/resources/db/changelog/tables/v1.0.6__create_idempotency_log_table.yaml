@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_idempotency_log_table
+      author: Pyshkov Konstantin
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: idempotency_log
+      changes:
+        - createTable:
+            tableName: idempotency_log
+            schemaName: public
+            remarks: Проверка уникальности
+            columns:
+              - column:
+                  name: request_id
+                  type: UUID
+                  remarks: Уникальный идентификатор запроса
+              - column:
+                  name: order_id
+                  type: UUID
+                  remarks: Ссылка на связанный ордер (если уже создан)
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+                  remarks: Результат обработки запроса (SUCCESS, FAILED, IN_PROGRESS)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  remarks: Дата и время первой попытки обработки
+              - column:
+                  name: last_checked_at
+                  type: TIMESTAMP
+                  remarks: Последнее обновление состояния
+              - column:
+                  name: source
+                  type: VARCHAR(30)
+                  remarks: Откуда пришел запрос
+              - column:
+                  name: request_body
+                  type: JSONB
+                  remarks: Тело входящего запроса
+              - column:
+                  name: response_body
+                  type: JSONB
+                  remarks: Ответ, сформированный сервисом
+              - column:
+                  name: phase
+                  type: VARCHAR(20)
+                  remarks: Фаза, на которой завершена обработка запроса (VALIDATION, ORDER_SAVE, TRANSACTION, COMMIT, ERROR)

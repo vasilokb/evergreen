@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_table_account_status
+      author: Maksim Piva
+      changes:
+        - dropTable:
+            tableName: account_status

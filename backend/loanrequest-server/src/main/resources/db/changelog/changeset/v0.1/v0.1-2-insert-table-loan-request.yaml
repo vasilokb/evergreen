@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-2-insert-table-loan-request
+      author: Andrey Klyonin
+      preConditions:
+        - primaryKeyExists:
+            schemaName: public
+            tableName: loan_request
+            primaryKeyName: request_id
+          onFail: MARK_RAN
+      changes:
+        - insert:
+            tableName: loan_request
+            columns:
+              - column:
+                  name: request_id
+                  value: 84f3ee04-96f1-4c9c-993c-3ca3bf0907d8
+              - column:
+                  name: main_request_id
+                  valueNumeric: 111000001000
+              - column:
+                  name: create_date
+                  valueDate: 2004-10-19 10:23:54
+              - column:
+                  name: amount
+                  valueNumeric: 5000000
+              - column:
+                  name: term_months
+                  valueNumeric: 24
+              - column:
+                  name: purpose
+                  value: покупка оборудования
+              - column:
+                  name: close_date
+                  valueDate: 2004-11-19 10:23:54
+              - column:
+                  name: status
+                  value: PENDING
+              - column:
+                  name: request_type
+                  value: MAIN
+              - column:
+                  name: pledge
+                  value: поручительство учредителей с общей долей 100% УК
+              - column:
+                  name: comment
+                  value: готовность предоставления залогового обеспечения
+              - column:
+                  name: client_id
+                  value: 84f3ee04-96f1-4c9c-993c-3ca3bf0907d3
+              - column:
+                  name: name_client
+                  value: ООО 'ИТехнологии'
+              - column:
+                  name: form_ownership
+                  value: Общество с ограниченной ответственностью
+              - column:
+                  name: inn_client
+                  valueNumeric: 1234567890
+              - column:
+                  name: ogrn_client
+                  valueNumeric: 1234567890123
+              - column:
+                  name: okved_client
+                  value: 62.01
+              - column:
+                  name: manager_id
+                  value: 84f3ee04-96f1-4c9c-993c-3ca3bf0907d4

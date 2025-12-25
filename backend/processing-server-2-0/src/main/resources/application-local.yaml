@@ -1,0 +1,18 @@
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/orchestrator_service_db
+    username: postgres
+    password: postgres
+
+  liquibase:
+    url: jdbc:postgresql://localhost:5432/orchestrator_service_db
+    user: postgres
+    password: postgres
+
+logging:
+  level:
+    org:
+      springframework:
+        data:
+          r2dbc:
+            core: DEBUG

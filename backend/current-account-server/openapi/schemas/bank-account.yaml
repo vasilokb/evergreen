@@ -1,0 +1,74 @@
+components:
+    schemas:
+
+      CurrAccId:
+        description: Уникальный идентификатор расчетного счета
+        type: string
+        format: uuid
+        example: 4f0eae8c-4297-4928-a66b-f3b760780c89
+
+      AccountNumber:
+        description: Номер счета (20 цифр, или часть >=5)
+        type: string
+        pattern: "^\\d{5,20}$"
+        example: "40702810684556899955"
+
+      TypeAccount:
+        description: Тип счета
+        type: string
+        enum:
+          - PAYMENT
+          - CREDIT
+          - TRANSIT
+          - ACCOUNT_FOR_OVERDUE_DEBTS
+
+      Status:
+        description: Статус расчетного счета
+        type: string
+        enum:
+          - ACTIVE
+          - BLOCKED
+          - CLOSED
+          - AWAITING_CONFIRMATION
+          - UNDER_REVIEW
+
+      Balance:
+        description: Баланс счета
+        type: number
+        format: double
+        example: 150478.00
+
+      OpenDate:
+        description: Дата открытия
+        type: string
+        format: date-time
+        example: "2025-02-20T12:00:00Z"
+
+      CloseDate:
+        description: Дата закрытия
+        type: string
+        format: date-time
+        example: "2025-02-20T12:00:00Z"
+
+      ServiceFeePercent:
+        description: Комиссия за обслуживание счета
+        type: number
+        minimum: 0
+        default: 0.01
+        example: 0.01
+
+      CommissionRepaymentDate:
+        description: >
+          Дата списания комиссии за обслуживание расчетного счета.
+          Формат: ISO 8601 (yyyy-MM-dd'T'HH:mm:ssXXX).
+          Дата должна быть не в прошлом и не позже чем через 30 дней от текущего момента.
+        type: string
+        format: date-time
+        example: '2025-08-25T10:00:00+03:00'
+
+      ApproveOrRejectClosing:
+        description: Действие по решению начальника о согласовании закрытия счета
+        type: string
+        enum:
+          - approve
+          - reject

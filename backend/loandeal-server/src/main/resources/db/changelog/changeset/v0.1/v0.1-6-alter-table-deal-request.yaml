@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-6-alter-table-deal-request-28-10-2025
+      author: Aleksandr Grigorev
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: loan_deal
+            constraintName: fk_sub_request_id
+        - modifyDataType:
+            tableName: deal_request
+            columnName: sub_request_id
+            newDataType: VARCHAR(50)
+        - modifyDataType:
+            tableName: loan_deal
+            columnName: sub_request_id
+            newDataType: VARCHAR(50)
+        - addForeignKeyConstraint:
+            baseTableName: loan_deal
+            baseColumnNames: sub_request_id
+            constraintName: fk_sub_request_id
+            referencedTableName: deal_request
+            referencedColumnNames: sub_request_id

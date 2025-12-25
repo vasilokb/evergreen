@@ -1,0 +1,290 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_business_volume
+      author: Vladislav L.
+      changes:
+        - createTable:
+            tableName: business_volume
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: category
+                  type: varchar(50)
+                  constraints:
+                    checkConstraint: "category ~ '^[А-ЯЁа-яё]+$'"
+
+  - changeSet:
+      id: create_client_representative
+      author: Vladislav L.
+      changes:
+        - createTable:
+            tableName: client_representative
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: full_name
+                  type: varchar(100)
+                  constraints:
+                    checkConstraint: "full_name ~ '^[А-ЯЁа-яё\\-]+$'"
+              - column:
+                  name: job_title
+                  type: varchar(100)
+                  constraints:
+                    checkConstraint: "job_title ~ '^[А-ЯЁа-яё\\-]+$'"
+              - column:
+                  name: email
+                  type: varchar(100)
+                  constraints:
+                    checkConstraint: "email ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}$'"
+
+  - changeSet:
+      id: create_form_ownership
+      author: Vladislav L.
+      changes:
+        - createTable:
+            tableName: form_ownership
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: full_name
+                  type: varchar(50)
+                  constraints:
+                    checkConstraint: "full_name ~ '^[А-ЯЁа-яё\\-,\\./]+$'"
+              - column:
+                  name: name
+                  type: varchar(50)
+                  constraints:
+                    checkConstraint: "name ~ '^[А-ЯЁа-яё\\-,\\./]+$'"
+
+  - changeSet:
+      id: create_okved
+      author: Vladislav L.
+      changes:
+        - createTable:
+            tableName: okved
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: code
+                  type: varchar(100)
+                  constraints:
+                    checkConstraint: "code ~ '^[0-9]+$'"
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    checkConstraint: "name ~ '^[А-ЯЁа-яё\\-,\\./]+$'"
+
+  - changeSet:
+      id: create_tel_number
+      author: Vladislav L.
+      changes:
+        - createTable:
+            tableName: tel_number
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: number
+                  type: varchar(100)
+                  constraints:
+                    checkConstraint: "number ~ '^\\+7[0-9]{10}$'"
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+
+  - changeSet:
+      id: create_client
+      author: Vladislav L.
+      changes:
+        - createTable:
+            tableName: client
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: inn
+                  type: decimal(19, 2)
+              - column:
+                  name: ogrn
+                  type: decimal(19, 2)
+              - column:
+                  name: form_ownership_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: form_ownership_id
+                    references: form_ownership(id)
+              - column:
+                  name: full_name_client
+                  type: varchar(50)
+                  constraints:
+                    checkConstraint: "full_name_client ~ '^[А-ЯЁа-яё\\-,\\./]+$'"
+              - column:
+                  name: name_client
+                  type: varchar(50)
+                  constraints:
+                    checkConstraint: "name_client ~ '^[А-ЯЁа-яё\\-,\\./]+$'"
+              - column:
+                  name: okved_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: okved_id
+                    references: okved(id)
+              - column:
+                  name: business_vol_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: business_vol_id
+                    references: business_volume(id)
+              - column:
+                  name: cur_acc_id
+                  type: varchar(100)
+                  constraints:
+                    checkConstraint: "cur_acc_id ~ '^(\d{0}|\d{20})$'"
+              - column:
+                  name: address_legal
+                  type: varchar(200)
+                  constraints:
+                    checkConstraint: "address_legal ~ '^[А-ЯЁа-яё\\-,\\./]+$'"
+              - column:
+                  name: client_representative_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: client_representative_id
+                    references: client_representative(id)
+              - column:
+                  name: manager_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revenue
+                  type: decimal(19, 2)
+              - column:
+                  name: start_date
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+              - column:
+                  name: employee_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: end_date
+                  type: timestamp
+              - column:
+                  name: is_active
+                  type: boolean
+        - addUniqueConstraint:
+            tableName: client
+            columnNames: inn
+            constraintName: uc_client_inn
+        - addUniqueConstraint:
+            tableName: client
+            columnNames: ogrn
+            constraintName: uc_client_ogrn
+
+
+  - changeSet:
+      id: create_personal_data_fk
+      author: Vladislav L.
+      changes:
+        - addForeignKeyConstraint:
+            constraintName: FK_TEL_NUMBER_CLIENT_ID
+            baseTableName: TEL_NUMBER
+            baseColumnNames: CLIENT_ID
+            referencedTableName: CLIENT
+            referencedColumnNames: ID
+
+
+  # Новый changeSet для изменения колонок
+  - changeSet:
+      id: alter_client_update_columns
+      author: Irina Orlova
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE client
+              ALTER COLUMN inn TYPE varchar(12), 
+              ADD CONSTRAINT chk_inn_format CHECK (inn ~ '^[0-9]{10}$|^[0-9]{12}$'), 
+              ALTER COLUMN inn SET NOT NULL
+        - sql:
+            sql: |
+              ALTER TABLE client 
+              ALTER COLUMN ogrn TYPE varchar(15), 
+              ADD CONSTRAINT chk_ogrn_format CHECK (ogrn ~ '^[0-9]{13}$|^[0-9]{15}$'), 
+              ALTER COLUMN ogrn SET NOT NULL
+        - sql:
+            sql: |
+              ALTER TABLE client 
+              ALTER COLUMN cur_acc_id TYPE varchar(20), 
+              ADD CONSTRAINT chk_cur_acc_id_format CHECK (cur_acc_id ~ '^(\d{0}|\d{20})$'), 
+              ALTER COLUMN cur_acc_id SET NOT NULL
+
+
+#     # Изменение наименования колонки client_representativ_id в client
+#  - changeSet:
+#      id: alter_client_update_column
+#      author: Leonid Sysoev
+#      changes:
+#        - renameTable:
+#            oldTableName: client_representativ
+#            newTableName: client_representative
+#        - dropForeignKeyConstraint:
+#            baseTableName: client
+#            constraintName: client_representativ_id
+#        - renameColumn:
+#            tableName: client
+#            oldColumnName: client_representativ_id
+#            newColumnName: client_representative_id
+#            columnDataType: UUID
+#        - addForeignKeyConstraint:
+#            baseTableName: client
+#            baseColumnNames: client_representative_id
+#            constraintName: client_representative_id_fk
+#            referencedTableName: client_representative
+#            referencedColumnNames: id
+
+
+
+
+
+
+

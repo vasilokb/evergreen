@@ -1,0 +1,598 @@
+openapi: 3.0.1
+info:
+  title: Current Account Server API
+  description: Данный микросервис предназначен для управления учетными записями клиентов сотрудниками банка.
+  version: '1.0'
+servers:
+  - url: http://currentaccount-server.dev.svc.cluster.local:8080
+    description: Внутренний сервис в Kubernetes (dev namespace)
+  - url: http://172.17.1.60:30006
+    description: Внешний доступ через NodePort (для тестирования)
+
+paths:
+  /currentaccounts-filter:
+    post:
+      tags:
+        - CurrentAccount
+      operationId: getBankAccountsInfoWithFiltering
+      summary: EP 9.2 Просмотр реестра счетов с использованием фильтрации
+      description: |
+        Получает набор фильтров для поиска и ищет расчетным счетам.<br>
+        Возвращает результаты поиска.<br>
+        Использует пагинацию.<br>
+      parameters:
+        - in: header
+          name: requestId
+          required: true
+          schema:
+            $ref: './schemas/headers.yaml#/components/schemas/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'currentaccount-models.yaml#/components/schemas/BankAccountsInfoWithFilteringRequestDto'
+      responses:
+        '200':
+          description: Информация о счетах клиента успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/BankAccountsInfoPageResponseDto'
+        '204':
+          $ref: 'currentaccount-models.yaml#/components/responses/NoContent'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+
+  /currentaccounts:
+    post:
+      tags:
+        - CurrentAccount
+      operationId: getBankAccountsInfoByInn
+      summary: EP 9.2.1 Просмотр таблицы Реестра счетов из карточки клиента
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'currentaccount-models.yaml#/components/schemas/BankAccountsInfoByInnRequestDto'
+      responses:
+        '200':
+          description: Информация о клиенте успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/BankAccountsInfoResponseDto'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+
+  #Тестовый ЕП для кафки, временно, пока нет реализации
+  /send-kafka:
+    get:
+      tags:
+        - CurrentAccount
+      operationId: sendKafka
+      responses:
+        '200':
+          description: "test"
+
+  /currentaccounts/{currAccId}/info:
+    get:
+      tags:
+        - CurrentAccount
+      operationId: getCurrentAccountInfoByCurrAccId
+      summary: EP 9.5 (v1.1) Просмотр информации о расчетном счете
+      parameters:
+        - name: currAccId
+          in: path
+          required: true
+          schema:
+            $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+      responses:
+        '200':
+          description: Информация о расчетном счете успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/CurrentAccountInfoResponseDto'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+
+  /closurereason/{currAccId}:
+    patch:
+      tags:
+        - CurrentAccount
+      operationId: deleteAccountClosureReason
+      summary: EP 9.3.1 Удаление причины закрытия расчетного счета
+      parameters:
+        - in: path
+          name: currAccId
+          required: true
+          schema:
+            $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+      responses:
+        '200':
+          description: Причина закрытия счета успешно удалена
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/DeleteAccountClosureReasonResponseDto'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+
+  /currentaccount:
+    post:
+      tags:
+        - CurrentAccount
+      operationId: createBankAccount
+      summary: EP 9.1 Создание расчетного счета
+      description: Создаёт расчётный счёт в таблице bank_account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'currentaccount-models.yaml#/components/schemas/CreateBankAccountRequestDto'
+      responses:
+        201:
+          description: Расчётный счёт успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/CreateBankAccountResponseDto'
+        400:
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        500:
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+
+    patch:
+      tags:
+        - CurrentAccount
+      operationId: accountLockOrUnlock
+      summary: EP 9.8 Блокировка/Разблокировка расчетного счета.
+      description: |
+        Принимает:<br>
+        UUID уникальный идентификатор расчетного счета (curAccId) и новый статус String (status).<br>
+        Возвращает флаг успешного выполнения, уникальный идентификатор расчетного счета,<br>
+        статус расчетного счета и сообщение кода ответа.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'currentaccount-models.yaml#/components/schemas/LockOrUnlockAccountRequestDto'
+      responses:
+        '200':
+          description: Информация о лимите успешно сгенерирована
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/LockOrUnlockAccountResponseDto'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '409':
+          $ref: 'currentaccount-errors.yaml#/components/responses/Conflict'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+
+  /close-approvals/{currAccId}:
+    patch:
+      tags:
+        - CurrentAccount
+      operationId: sendCloseApprovalById
+      summary: EP 9.3.2 Отправка счета на согласование закрытия
+      parameters:
+        - in: path
+          name: currAccId
+          required: true
+          schema:
+            $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+      responses:
+        '200':
+          description: Счет успешно отправлен на согласование
+          content:
+            application/json:
+              schema:
+                title: SendCloseApprovalResponseDto
+                type: object
+                required:
+                  - status
+                  - message
+                properties:
+                  status:
+                    description: Статус расчетного счета
+                    type: string
+                    example: 'UNDER_REVIEW'
+                    enum: [ UNDER_REVIEW ]
+                  message:
+                    description: Сообщение об успехе
+                    type: string
+                    example: 'Счет отправлен на согласование начальнику'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+
+  /closure-reason/{currAccId}:
+    patch:
+      tags:
+        - CurrentAccount
+      operationId: updateClosureReasonId
+      summary: EP 9.3.3 Сохранение причины закрытия расчётного счёта
+      parameters:
+        - in: path
+          name: currAccId
+          required: true
+          schema:
+            $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+        - in: header
+          name: requestId
+          required: true
+          schema:
+            $ref: './schemas/headers.yaml#/components/schemas/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'currentaccount-models.yaml#/components/schemas/UpdateClosureReasonRequestDto'
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/UpdateClosureReasonResponseDto'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+
+  /closeaccount/{currAccId}:
+    patch:
+      tags:
+        - CurrentAccount
+      summary: EP 9.3 Закрытие расчетного счета
+      operationId: closeBankAccount
+      parameters:
+        - in: path
+          name: currAccId
+          required: true
+          schema:
+            $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+      responses:
+        '200':
+          description: Счет успешно закрыт
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/CloseBankAccountResponseDto'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+        '409':
+          $ref: 'currentaccount-errors.yaml#/components/responses/Conflict'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+
+  /currentaccount/date:
+    patch:
+      tags:
+        - CurrentAccount
+      operationId: accountChangeRepaymentDate
+      summary: EP 9.9 Изменение даты списания комиссии за обслуживание расчетного счета сотрудником банка
+      description: |
+        Принимает:<br>
+        UUID уникальный идентификатор расчетного счета (curAccId),  Дату списания комиссии за обслуживание расчетного счета (commissionRepaymentDate).<br>
+        Возвращает флаг успешного выполнения, уникальный идентификатор расчетного счета,<br>
+        статус расчетного счета и сообщение кода ответа.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'currentaccount-models.yaml#/components/schemas/ChangeRepaymentDateRequestDto'
+      responses:
+        '200':
+          description: Данные успешно изменены
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/ChangeRepaymentDateResponseDto'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+
+  /currentaccounts/{account_number}/statements:
+    get:
+      tags:
+        - CurrentAccountStatement
+      summary: EP 9.6.1 Получение выписки по расчетному счету
+      operationId: getAccountStatement
+      parameters:
+        - in: path
+          name: account_number
+          example: 55084002941471644000
+          required: true
+          schema:
+            $ref: './schemas/bank-account.yaml#/components/schemas/AccountNumber'
+        - in: header
+          name: Accept
+          required: false
+          schema:
+            type: string
+            enum:
+              - application/json
+              - application/pdf
+              - application/vnd.ms-excel
+            default: application/json
+        - in: query
+          name: dateFrom
+          required: true
+          schema:
+            type: string
+            format: date
+          example: "2025-10-01"
+        - in: query
+          name: dateTo
+          required: true
+          schema:
+            type: string
+            format: date
+          example: "2025-10-01"
+      responses:
+        '200':
+          description: Выписка успешно сформирована
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+              examples:
+                pdfExample:
+                  summary: Пример PDF выписки
+                  value: "Бинарное содержимое PDF файла"
+            application/vnd.ms-excel:
+              schema:
+                type: string
+                format: binary
+              examples:
+                excelExample:
+                  summary: Пример Excel выписки
+                  value: "Бинарное содержимое Excel файла"
+            application/json:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+
+  /currentaccount-info/{curAccId}:
+    get:
+      tags:
+        - CurrentAccount
+      operationId: getClientAccountInfo
+      summary: EP 6.8.3 Получение информации по счету клиента
+      description: Возвращает информацию по расчетному счету клиента (UUID клиента,<br>
+        БИК банка, SWIFT-код) в рамках процесса формирования пакета документов по сделке.
+      parameters:
+        - name: curAccId
+          in: path
+          description: Уникальный индентификатор расчетного счета
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "71f5135e-fb46-415c-b4cf-bbb9be5692d"
+        - name: requestId
+          in: header
+          description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "123e4567-e89b-12d3-a456-426614174000"
+      responses:
+        '200':
+          description: Информация по расчетному счету клиента (UUID клиента, БИК банка, SWIFT-код) успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/ClientAccountInfoResponseDto'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+
+  /accounts/{currAccId}/transactions/check:
+    get:
+      tags:
+        - CurrentAccount
+      summary: EP 9.3.4 Проверка наличия транзакций по расчётному счёту
+      description: Позволяет проверить наличие транзакций по расчетному счету клиента
+      operationId: checkTransactionsExist
+      parameters:
+        - in: header
+          name: requestId
+          required: true
+          schema:
+            $ref: './schemas/headers.yaml#/components/schemas/RequestId'
+        - in: path
+          name: currAccId
+          required: true
+          schema:
+            $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+      responses:
+        '200':
+          description: Данные успешно получены
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/CheckTransactionsExistResponseDto'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+
+  /closeaccount/{action}:
+    patch:
+      tags:
+        - CurrentAccount
+      operationId: approveOrRejectAccountClosing
+      summary: EP 9.11 Согласование закрытия расчетного счёта
+      description: Переводит статус счета обратно в ACTIVE или CLOSED из статуса AWAITING_CONFIRMATION
+      parameters:
+        - in: path
+          name: action
+          description: подтвержение закрытия счета (APPROVE) или отказ по заявке закрытия (REJECT)
+          required: true
+          schema:
+            $ref: "./schemas/bank-account.yaml#/components/schemas/ApproveOrRejectClosing"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'currentaccount-models.yaml#/components/schemas/ApproveOrRejectAccountClosingRequest'
+      responses:
+        '200':
+          description: Успешное изменение статуса счета
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/ApproveOrRejectAccountClosingDto'
+              examples:
+                closedExample:
+                  summary: Пример закрытого счёта
+                  value:
+                    accountNumber: "40702810684556899955"
+                    message: "Счет успешно закрыт"
+                    status: "CLOSED"
+                    closeDate: "2020-01-01T00:00:00Z"
+                activeExample:
+                  summary: Пример отката к активному состоянию
+                  value:
+                    accountNumber: "40702810684556899955"
+                    message: "Решение отменено, счёт остаётся активным"
+                    status: "ACTIVE"
+                    closeDate: null
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+
+  /set-main:
+    patch:
+      tags:
+        - CurrentAccount
+      operationId: SetMainCurrentAccount
+      summary: EP 9.4 Назначение нового счета основным
+      description: Запрос для установки счета основным для корректного выполнения банковских операций
+      parameters:
+        - name: clientId
+          description: Уникальный идентификатор клиента
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "71f5135e-fb46-415c-b4cf-bbb9be5692da"
+        - name: requestId
+          description: Уникальный идентификатор запроса
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "71f5135e-fb46-415c-b4cf-bbb9be5692da"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'currentaccount-models.yaml#/components/schemas/MainAccountAssignmentRequestDto'
+      responses:
+        '200':
+          description: Новый счет успешно назначен основным
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/MainAccountAssignmentResponseDto'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+        '409':
+          $ref: 'currentaccount-errors.yaml#/components/responses/Conflict'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'
+        '504':
+          $ref: 'currentaccount-errors.yaml#/components/responses/GatewayTimeOut'
+
+
+  /{clientId}/accounts:
+    get:
+      tags:
+        - CurrentAccount
+      operationId: getActiveClientAccounts
+      summary: EP 9.4.2 Запрос списка активных счетов клиента
+      description: Возвращает список активных счетов клиента по его уникальному идентификатору.
+      parameters:
+        - name: clientId
+          in: path
+          description: Уникальный идентификатор клиента
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "71f5135e-fb46-415c-b4cf-bbb9be5692d"
+        - name: status
+          in: query
+          description: Статус счета. Должен быть установлен в значение ACTIVE.
+          required: true
+          schema:
+            type: string
+            enum:
+              - ACTIVE
+            example: "ACTIVE"
+      responses:
+        '200':
+          description: Список активных счетов клиента успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: 'currentaccount-models.yaml#/components/schemas/ClientAccountResponseDto'
+        '400':
+          $ref: 'currentaccount-errors.yaml#/components/responses/BadRequest'
+        '404':
+          $ref: 'currentaccount-errors.yaml#/components/responses/NotFound'
+        '500':
+          $ref: 'currentaccount-errors.yaml#/components/responses/InternalServerError'

@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1.0-create-table-bank_details
+      author: pablo
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: bank_details
+      changes:
+        - createTable:
+            tableName: bank_details
+            remarks: Таблица содержит информацию о реквизитах банка
+            columns:
+              - column:
+                  name: bank_details_id
+                  type: uuid
+                  remarks: Уникальный идентификатор реквизитов банка
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_bank_details
+                    nullable: false
+              - column:
+                  name: bank_name
+                  type: varchar(255)
+                  remarks: Наименование банка
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: varchar(255)
+                  remarks: Фактический адрес банка, открывающего расчетный счет
+                  constraints:
+                    nullable: false
+              - column:
+                  name: bic
+                  type: varchar(9)
+                  remarks: БИК
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kpp
+                  type: varchar(9)
+                  remarks: КПП
+                  constraints:
+                    nullable: false
+              - column:
+                  name: inn
+                  type: varchar(12)
+                  remarks: ИНН банка
+                  constraints:
+                    nullable: false
+              - column:
+                  name: swift_code
+                  type: varchar(11)
+                  remarks: SWIFT-код
+                  constraints:
+                    nullable: false

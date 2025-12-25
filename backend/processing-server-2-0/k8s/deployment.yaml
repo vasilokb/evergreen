@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchestrator-server
+  namespace: test
+  labels:
+    app: orchestrator-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orchestrator-server
+  template:
+    metadata:
+      labels:
+        app: orchestrator-server
+    spec:
+      containers:
+        - name: orchestrator-server
+          image: cr.yandex/crpqhm9qhte79o09rkl7/orchestrator-server/orchestrator-server:develop
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          imagePullPolicy: Always
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          resources: {}
+          env:
+            - name: ORCHESTRATOR_SERVER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: orchestrator-config         
+                  key: ORCHESTRATOR_SERVER_PORT
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: postgresql-config
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: postgresql-config
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: orchestrator-postgres-secret
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: orchestrator-postgres-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: orchestrator-postgres-secret
+                  key: POSTGRES_PASSWORD
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: yandex
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 25%

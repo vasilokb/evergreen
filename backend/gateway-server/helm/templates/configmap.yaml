@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.configMapName }}
+  namespace: {{ .Values.namespace }}
+data:
+  GATEWAY_SERVER_PORT: {{ .Values.service.port | quote }}
+  CLIENT_SERVICE_HOST: {{ .Values.clientService.host | quote }} 
+  CLIENT_SERVICE_PORT: {{ .Values.clientService.port | quote }}

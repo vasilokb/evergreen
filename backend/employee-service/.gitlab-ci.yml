@@ -1,0 +1,121 @@
+include:
+  - project: "Laboratory/Evergreen/DevOpsRepo"
+    ref: main
+    file:
+      - "Templates/testcontainers-template.yml"
+      - "Templates/tests-jacoco-template.yml"
+      - "Templates/tests-sonar-template.yml"
+      - "Templates/kaniko-build-template.yml"
+
+stages:
+  - debug
+  - test
+  - build
+  - deploy
+
+debug_vars:
+  stage: debug
+  script:
+    - echo "CI_PROJECT_NAME=$CI_PROJECT_NAME"
+    - echo "CI_COMMIT_BRANCH=$CI_COMMIT_BRANCH"
+    - echo "APP=$APP"
+    - echo "IMAGE_TAG=$IMAGE_TAG"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+
+test-testcontainers:
+  extends: .test-testcontainers
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+
+Tests:
+  stage: test
+  extends: .test-jacoco
+  needs:
+    - job: test-testcontainers
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+
+Tests:sonarqube:
+  stage: test
+  extends: .test-sonar
+  needs:
+    - job: Tests
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+
+Build:
+  stage: build
+  variables:
+    IMAGE_NAME: ${CI_PROJECT_NAME}
+  extends: .kaniko_build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test" || $CI_COMMIT_BRANCH == "dev"'
+
+deploy-k8s-test:
+  stage: deploy
+  image: dtzar/helm-kubectl:3.16.0
+  needs:
+    - job: Build
+  before_script:
+    - echo "Настройка контекста Kubernetes..."
+    - mkdir -p /root/.kube
+    - echo "${KUBE_CONFIG}" > /root/.kube/config
+    - chmod 600 /root/.kube/config
+    - kubectl config get-contexts
+    - kubectl get all --namespace test --selector app=employee-server || true
+    - cd ./helm
+  script:
+    - echo "Деплой employee-server в test..."
+    - helm upgrade "employee-server-helm-test" ./
+      --install
+      --values ./values-base.yaml
+      --values ./values-test.yaml
+      --set image.tag=$CI_COMMIT_BRANCH
+      --namespace test
+    - echo "Деплой employee-server в test успешно завершен"
+    - echo "Обновление deployment с аннотацией commitId..."
+    - kubectl patch deployment employee-server -n test -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"commitId\":\"${CI_COMMIT_SHORT_SHA}\"}}}}}"
+  after_script:
+    - kubectl get all --namespace test --selector app=employee-server --output wide
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
+  environment:
+    name: test
+
+deploy-k8s-dev:
+  stage: deploy
+  image: dtzar/helm-kubectl:3.16.0
+  needs:
+    - job: Build
+  before_script:
+    - echo "Настройка контекста Kubernetes..."
+    - mkdir -p /root/.kube
+    - echo "${KUBE_CONFIG}" > /root/.kube/config
+    - chmod 600 /root/.kube/config
+    - kubectl config get-contexts
+    - kubectl get all --namespace dev --selector app=employee-server || true
+    - cd ./helm
+  script:
+    - echo "Деплой employee-server в dev..."
+    - helm upgrade "employee-server-helm-dev" ./
+      --install
+      --values ./values-base.yaml
+      --values ./values-dev.yaml
+      --set image.tag=$CI_COMMIT_BRANCH
+      --set postgres.db=$PG_EMPLOYEE_DB_DEV
+      --set postgres.user=$PG_EMPLOYEE_USER_DEV
+      --set postgres.password=$PD_EMPLOYEE_PASSW_DEV
+      --set mongo.db=$MONGO_EMPLOYEE_DB_DEV
+      --set mongo.user=$MONGO_EMPLOYEE_USER_DEV
+      --set mongo.password=$MONGO_EMPLOYEE_PASSW_DEV
+      --namespace dev
+    - echo "Деплой employee-server в dev успешно завершен"
+    - echo "Обновление deployment с аннотацией commitId..."
+    - kubectl patch deployment employee-server -n dev -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"commitId\":\"${CI_COMMIT_SHORT_SHA}\"}}}}}"
+  after_script:
+    - kubectl get all --namespace dev --selector app=employee-server --output wide
+  rules:
+    - if:  $CI_COMMIT_BRANCH == "dev"
+  environment:
+    name: dev

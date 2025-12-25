@@ -1,0 +1,136 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_template_table
+      author: Roman Khaluev
+      changes:
+        - createTable:
+            tableName: template
+            columns:
+              - column:
+                  name: template_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: topic_name
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: template_name
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: template_description
+                  type: TEXT
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: title
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content
+                  type: TEXT
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: create_notification_table
+      author: Roman Khaluev
+      changes:
+        - createTable:
+            tableName: notification
+            columns:
+              - column:
+                  name: notification_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_time_sent
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_time_create
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: recipient
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: template_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: notification
+            baseColumnNames: template_id
+            constraintName: fk_notification_template
+            referencedTableName: template
+            referencedColumnNames: template_id
+
+  - changeSet:
+      id: create_log_table
+      author: Roman Khaluev
+      changes:
+        - createTable:
+            tableName: log
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: log_title
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: log_message
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: service_source
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error_message
+                  type: TEXT
+              - column:
+                  name: attempt_count
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: log
+            baseColumnNames: id
+            constraintName: fk_log_notification
+            referencedTableName: notification
+            referencedColumnNames: notification_id
+            onDelete: CASCADE

@@ -1,0 +1,46 @@
+serviceName: scoring-server
+namespace: test
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/scoring-server/scoring-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: scoring-config
+secretName: scoring-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "250m"
+    memory: "356Mi"
+  limits:
+    cpu: "500m"
+    memory: "712Mi"
+fluentBitResources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+postgres:
+  configMapName: postgresql-config
+  db: c2NvcmluZ19kYg==
+  user: c2NvcmluZ191c2Vy
+  password: c2VjdXJlX3Bhc3N3b3JkMTIz
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30022
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: client-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

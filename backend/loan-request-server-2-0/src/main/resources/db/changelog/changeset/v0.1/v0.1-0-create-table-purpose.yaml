@@ -1,0 +1,42 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-purpose
+      author: Alex Grigorev
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: purpose
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_purpose
+                  name: id
+                  type: INT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: name
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: description
+                  type: VARCHAR(255)
+            tableName: purpose
+        - addUniqueConstraint:
+            columnNames: name
+            constraintName: uc_purpose_name
+            tableName: purpose
+        - addForeignKeyConstraint:
+            baseColumnNames: purpose_id
+            baseTableName: loan_request
+            constraintName: FK_LOAN_REQUEST_ON_PURPOSE
+            referencedColumnNames: id
+            referencedTableName: purpose

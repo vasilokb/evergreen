@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_payment_order_check_constraints
+      author: Pyshkov Konstantin
+      comment: Add check constraints for payment_order table data validation
+      changes:
+        - addForeignKeyConstraint:
+            baseTableSchemaName: public
+            baseTableName: payment_order
+            baseColumnNames: client_id
+            referencedTableSchemaName: public
+            referencedTableName: client_information
+            referencedColumnNames: id
+            constraintName: fk_payment_order_client_id
+            deferrable: false
+            initiallyDeferred: false
+            onDelete: RESTRICT
+            onUpdate: RESTRICT
+            validate: true
+
+        - sql:
+            sql: >
+              ALTER TABLE payment_order
+              ADD CONSTRAINT chk_payment_order_status_values
+              CHECK (status IN ('READY_TO_CHECK', 'READY_TO_PAYMENT', 'DENIED', 'ERROR', 'EXECUTED'))
+
+        - sql:
+            sql: >
+              ALTER TABLE payment_order
+              ADD CONSTRAINT chk_payment_order_client_account_format
+              CHECK (client_account ~ '^[0-9]{20}$')
+
+        - sql:
+            sql: >
+              ALTER TABLE payment_order
+              ADD CONSTRAINT chk_payment_order_source_values
+              CHECK (source IN ('UI', 'API', 'RETRY', 'KARTOTEKA'))

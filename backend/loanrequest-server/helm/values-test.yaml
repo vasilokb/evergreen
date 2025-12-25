@@ -1,0 +1,47 @@
+serviceName: loanrequest-server
+namespace: test
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/loanrequest-server/loanrequest-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: loanrequest-config
+secretName: loanrequest-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "250m"
+    memory: "500Mi"
+  limits:
+    cpu: "500m"
+    memory: "950Mi"
+fluentBitResources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+
+postgres:
+  configMapName: postgresql-config
+  db: ""
+  user: ""
+  password: ""
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30016
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: loanrequest-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

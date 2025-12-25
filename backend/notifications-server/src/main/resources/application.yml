@@ -1,0 +1,92 @@
+server:
+  port: ${NOTIFICATIONS_SERVICE_PORT:8080}
+
+
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: notifications-service
+  cloud:
+    kubernetes:
+      loadbalancer:
+        mode: service
+      discovery:
+        enabled: true
+      reload:
+        enabled: true
+  cache:
+    type: simple
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  kafka:
+    consumer:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      group-id: default-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    producer:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      retries: 3
+      acks: all
+    retry:
+      initial-interval: 1000
+      multiplier: 2.0
+      max-attempts: 3
+    topic:
+      current-account:
+        active-status: current-account.status.active
+        under-review-status: current-account.status.under-review
+        blocked-status: current-account.status.blocked
+        awaiting-confirmation-status: current-account.status.awaiting-confirmation
+        closed-status: current-account.status.closed
+      loan-request:
+        rejected-status: request.status.rejected
+        preliminary-approved-status: limit.status.preliminary-approved
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none  # В зависимости от потребностей
+    show-sql: true  # Для отображения SQL-запросов
+    properties:
+      hibernate:
+        format_sql: true
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /api-docs
+  swagger-ui:
+    enabled: true
+
+health-check:
+  services:
+    - name: client-server
+      client: clientClient
+    - name: resource-service
+      client: resourceClient
+    - name: orchestrator-service
+      client: orchestratorClient
+    - name: gateway-service
+      client: gatewayClient
+    - name: authorization-service
+      client: authorizationClient
+    - name: limit-server
+      client: limitClient
+    - name: loan-deal-server
+      client: loanDealClient
+    - name: loanrequest-service
+      client: loanRequestClient

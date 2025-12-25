@@ -1,0 +1,24 @@
+openapi: 3.0.1
+info:
+  title: Doc Storage Service API
+  version: '1.0'
+  x-java-package: aston.lab.docstorage.api
+  x-java-model-package: aston.lab.docstorage.dto
+servers:
+  - url: http://docstorage-server.dev.svc.cluster.local:8080
+    description: Внутренний сервис в Kubernetes (dev namespace)
+  - url: http://172.17.1.60:30006
+    description: Внешний доступ через NodePort (для тестирования)
+
+paths:
+  /example:
+    get:
+      responses:
+        200:
+          description: Ok
+        400:
+          $ref: 'docstorage-errors.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'docstorage-errors.yml#/components/responses/NotFound'
+        500:
+          $ref: 'docstorage-errors.yml#/components/responses/InternalServerError'

@@ -1,0 +1,672 @@
+components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    MessageResponseDto:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Сообщение для ответа
+
+    LoanRequestDto:
+      type: object
+      required:
+        - clientId
+        - nameClient
+        - formOwnership
+        - innClient
+        - ogrnClient
+        - okvedClient
+        - termMonths
+        - amount
+        - purpose
+        - pledge
+        - managerId
+      properties:
+        clientId:
+          type: string
+          format: uuid
+          description: Идентификатор клиента, которому создается заявка на кредит
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        nameClient:
+          type: string
+          description: Сокращенное имя клиента
+          example: "ООО ИТехнологии"
+        formOwnership:
+          type: string
+          description: Форма собственности
+          example: "Общество с ограниченной ответственностью"
+        innClient:
+          type: string
+          description: ИНН клиента
+          pattern: '^\d{10}$'
+          example: "1234567890"
+        ogrnClient:
+          type: string
+          description: ОГРН клиента
+          pattern: '^\d{13}$'
+          example: "1234567890123"
+        okvedClient:
+          type: string
+          description: ОКВЭД
+          example: "okvedClient"
+        termMonths:
+          type: integer
+          format: int32
+          description: Срок кредита в месяцах
+          example: 12
+          minimum: 1
+          maximum: 36
+        amount:
+          type: integer
+          description: Запрашиваемая сумма
+          example: 100000
+          minimum: 10000
+          maximum: 1000000000
+        purpose:
+          type: string
+          description: Цель финансирования
+          example: "WORKING_CAPITAL"
+        pledge:
+          type: string
+          description: Обеспечение обязательств в заявке
+          example: "GUARANTEE_OF_FOUNDERS"
+        comment:
+          type: string
+          description: Комментарии к заявке
+          example: "Дополнительные условия"
+        managerId:
+          type: string
+          format: uuid
+          description: Идентификатор менеджера, который создает заявку
+          example: "550e8400-e29b-41d4-a716-446655440001"
+
+    LoanStatusDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 9
+          description: Идентификатор статуса
+        name:
+          type: string
+          example: "CLOSED"
+          description: Название статуса
+        description:
+          type: string
+          example: "Закрыта. Договор создан."
+          description: Детальное описание статуса
+      required:
+        - id
+        - name
+        - description
+
+    PurposeDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+          description: Уникальный идентификатор цели финансирования
+        name:
+          type: string
+          example: "working_capital"
+          description: Наименование цели финансирования
+        description:
+          type: string
+          example: "Пополнение оборотных средств"
+          description: Описание цели финансирования
+      required:
+        - id
+        - name
+        - description
+
+    PledgeDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: Уникальный идентификатор элемента справочника
+          example: 1
+        name:
+          type: string
+          description: Программное название типа обеспечения (для использования в коде)
+          example: "real_estate_collateral"
+        description:
+          type: string
+          description: Понятное для пользователя описание типа обеспечения
+          example: "Залог недвижимости"
+      required:
+        - id
+        - name
+        - description
+
+    ClientResponseDto:
+      title: Client Response Dto
+      description: Данные о клиенте
+      type: object
+      properties:
+        clientName:
+          type: string
+          description: Сокращенное наименование Клиента
+          example: 'ООО Ромашка'
+        inn:
+          type: string
+          description: Идентификационный номер налогоплательщика (ИНН) клиента
+          example: '7701234567'
+        ogrn:
+          type: string
+          description: Основной государственный регистрационный номер (ОГРН) клиента
+          example: '1234567890123'
+        formOwnership:
+          type: string
+          description: Полное наименование формы собственности
+          example: 'Общество с ограниченной ответственностью'
+        okved:
+          type: string
+          description: Код по классификатору видов экономической деятельности
+          example: '62.01'
+
+    ChangeStatusItemDto:
+      title: Change Status Item Dto
+      type: object
+      required:
+        - requestId
+        - statusId
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор главной заявки
+          example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        statusId:
+          type: integer
+          format: int32
+          description: Уникальный идентификатор статуса заявки
+          example: 1
+          minimum: 1
+
+    ChangeStatusRequestDto:
+      title: Change Status Request Dto
+      type: object
+      required:
+        - requests
+      properties:
+        requests:
+          type: array
+          minItems: 1
+          description: Массив id заявок и новых статусов
+          items:
+            $ref: '#/components/schemas/ChangeStatusItemDto'
+
+    SubRequestItemResponseDto:
+      title: Sub Request Dto
+      description: Дочерняя заявка
+      type: object
+      required:
+        - subRequestId
+        - nameClient
+        - innClient
+        - takenAmount
+        - createDate
+        - subRequestStatus
+      properties:
+        subRequestId:
+          description: Уникальный номер дочерней заявки (номер главной заявки + "-" + порядковый номер)
+          type: string
+          example: "111580011-2"
+        nameClient:
+          description: Наименование компании
+          type: string
+          example: "ООО 'ИТехнологии'"
+        innClient:
+          description: ИНН клиента
+          type: string
+          example: "1234567890"
+        takenAmount:
+          description: Сумма, взятая клиентом в рамках одобренного лимита
+          type: number
+          format: decimal
+          example: 10000000.00
+        createDate:
+          description: Дата и время создания дочерней заявки
+          type: string
+          format: date-time
+          example: "2025-08-19T10:23:54Z"
+        closeDate:
+          description: Дата и время закрытия дочерней заявки
+          type: string
+          format: date-time
+          nullable: true
+          example: "2028-07-08T10:23:54Z"
+        subRequestStatus:
+          description: Статус дочерней заявки
+          type: string
+          example: "Approved"
+
+    SubRequestsResponseDto:
+      title: Sub Requests Dto
+      description: Список дочерних заявок
+      type: object
+      required:
+        - requestId
+        - subRequests
+      properties:
+        requestId:
+          description: Уникальный номер главной заявки
+          type: string
+          format: uuid'
+          example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        subRequests:
+          type: array
+          description: Содержит в себе массив дочерних заявок
+          items:
+            $ref: '#/components/schemas/SubRequestItemResponseDto'
+
+    LoanRequestUnderReviewResponseDto:
+      type: object
+      properties:
+        requestId:
+          description: Идентификатор заявки
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        status:
+          description: Новый статус заявки
+          type: string
+          example: 'UNDER_REVIEW'
+
+    LoanRequestLimitResponseDto:
+      title: Loan Request Limit Response Dto
+      description: Данные о заявке
+      type: object
+      required:
+        - mainRequestId
+        - loanRequestId
+        - nameClient
+        - innClient
+        - amount
+        - termMonths
+        - purpose
+        - createDate
+        - status
+      properties:
+        mainRequestId:
+          description: Номер основной заявки
+          type: integer
+          format: int64
+          example: 111000001000
+        loanRequestId:
+          description: Уникальный идентификатор главной заявки
+          type: string
+          format: uuid
+          example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        nameClient:
+          description: Сокращенное имя клиента
+          type: string
+          example: "ООО 'ИТехнологии'"
+        innClient:
+          description: ИНН клиента
+          type: string
+          example: "3664069315"
+        amount:
+          description: Запрашиваемая сумма
+          type: number
+          format: decimal
+          example: 1500000
+        termMonths:
+          description: Срок кредита в месяцах
+          type: integer
+          format: int32
+          example: 24
+        purpose:
+          description: Идентификатор цели финансирования
+          type: integer
+          format: int32
+          example: 2
+        createDate:
+          description: Дата создания заявки
+          type: string
+          format: date
+          pattern: '^\d{4}\.\d{2}\.\d{2}$'
+          example: "2004.10.19"
+        closeDate:
+          description: Дата закрытия заявки
+          nullable: true
+          type: string
+          format: date
+          pattern: '^\d{4}\.\d{2}\.\d{2}$'
+          example: "2004.12.19"
+        status:
+          description: Идентификатор статуса заявки
+          type: integer
+          format: int32
+          example: 1
+        approvedAmount:
+          description: Одобренная сумма
+          nullable: true
+          type: number
+          format: decimal
+          example: "1500000"
+        approvedTermMonths:
+          description: Одобренный срок
+          nullable: true
+          type: integer
+          format: int32
+          example: 24
+
+    LoanRequestInfoResponseDto:
+      title: LoanRequestInfoResponseDto
+      description: Информация о заявке на кредит
+      type: object
+      properties:
+        requestId:
+          description: Уникальный идентификатор главной заявки
+          type: string
+          format: uuid
+          example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        amount:
+          description: Запрашиваемая сумма
+          type: integer
+          example: 5000000
+        termMonths:
+          description: Срок кредита в месяцах
+          type: integer
+          format: int16
+          example: 24
+        purpose:
+          description: Цель финансирования
+          type: string
+          example: "Пополнение оборотных средств"
+        pledge:
+          description: Обеспечение обязательств в заявке
+          type: string
+          example: "Поручительство учредителей с общей долей 100% УК"
+        comment:
+          description: Комментарии к заявке
+          type: string
+          example: "готовность предоставления залогового обеспечения"
+        nameClient:
+          description: Сокращенное имя клиента
+          type: string
+          example: "ООО 'ИТехнологии'"
+        formOwnership:
+          description: Форма собственности
+          type: string
+          example: "Общество с ограниченной ответственностью"
+        innClient:
+          description: ИНН клиента
+          type: string
+          example: "1234567890"
+        ogrnClient:
+          description: ОГРН клиент
+          type: string
+          example: "1234567890123"
+        okvedClient:
+          description: ОКВЭД
+          type: string
+          example: "62.01"
+        hasSubRequests:
+          description: Флаг, указывающий на наличие дочерних заявок
+          type: boolean
+          example: false
+        status:
+          description: Статус заявки
+          type: string
+          example: "DRAFT"
+          enum:
+            - DRAFT
+            - APPROVED
+            - PRELIMINARY_APPROVED
+            - REJECTED_BY_BANK_INITIATIVE
+            - REJECTED_BY_CLIENT_INITIATIVE
+            - REJECTED_DUE_TO_EXPIRY
+            - UNDER_REVIEW
+            - UNDER_APPROVAL
+            - CLOSED
+            - DELETED
+        mainRequestId:
+          description: Номер основной заявки
+          type: integer
+          format: int64
+          example: 1748694816571
+      required:
+        - requestId
+        - amount
+        - termMonths
+        - purpose
+        - pledge
+        - nameClient
+        - formOwnership
+        - innClient
+        - ogrnClient
+        - okvedClient
+        - hasSubRequests
+        - status
+        - mainRequestId
+
+    EditResponseDto:
+      title: EditRequest
+      description: Данные измененной заявки на кредит
+      type: object
+      properties:
+        message:
+          title: Message
+          type: string
+          example: 'Loan request updated successfully.'
+        updatedData:
+          $ref: '#/components/schemas/UpdatedLoanRequestResponseDto'
+      required:
+        - message
+        - updatedData
+
+    UpdatedLoanRequestResponseDto:
+      type: object
+      properties:
+        requestId:
+          title: Request Id
+          description: Идентификатор заявки
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        amount:
+          title: Loan Amount
+          description: Запрашиваемая сумма
+          type: number
+          example: 500000
+        termMonths:
+          title: Term Months
+          description: Срок кредита в месяцах
+          type: integer
+          format: int32
+          example: 36
+        purpose:
+          title: Purpose
+          description: Цель финансирования
+          type: string
+          example: 'Рефинансирование'
+        pledge:
+          title: Pledge
+          description: Обеспечение обязательств по заявке
+          type: string
+          example: 'Поручительство третьих лиц'
+        comment:
+          title: Comment
+          description: Комментарии к заявке
+          type: string
+          example: 'Дополнительная информация по заявке'
+      required:
+        - requestId
+        - amount
+        - termMonths
+        - purpose
+        - pledge
+
+    EditRequestDto:
+      title: EditRequestDto
+      description: Данные заявки на кредит
+      type: object
+      properties:
+        amount:
+          title: Loan Amount
+          description: Запрашиваемая сумма
+          type: number
+          multipleOf: 0.01
+          minimum: 1000000.00
+          maximum: 100000000.00
+          example: 10000000
+        termMonths:
+          title: Term Months
+          description: Срок кредита в месяцах
+          type: integer
+          format: int32
+          minimum: 12
+          maximum: 120
+          example: 36
+        purposeId:
+          title: Purpose ID
+          description: Идентификатор цели финансирования
+          type: integer
+          format: int32
+          example: 2
+        pledgeId:
+          title: Pledge ID
+          description: Идентификатор обеспечения обязательств
+          type: integer
+          format: int32
+          example: 3
+        comment:
+          title: Comment
+          description: Комментарии к заявке
+          type: string
+          example: 'Дополнительная информация по заявке'
+      required:
+        - amount
+        - termMonths
+        - purposeId
+        - pledgeId
+
+    ChangeStatusesRequestDto:
+      title: Change Statuses Request Dto
+      description: Dto с данными для изменения статуса заявок
+      type: object
+      properties:
+        loanRequestId:
+          type: array
+          description: Содержит в себе список ID заявок на кредит
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+          example:
+            - "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        statusId:
+          type: integer
+          description: Новый id статуса заявки
+          example: 1
+          minimum: 1
+          maximum: 10
+      required:
+        - loanRequestId
+        - statusId
+
+    ChangeLoanRequestStatusResponseDto:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          description: Сообщение об изменении статуса заявки или об ошибке
+          type: string
+          example: 'Статус заявки успешно изменен'
+
+
+    PaginationLoanRequestResponseDto:
+      description: Данные о заявках
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponseDataLoanRequestFilterAndPage'
+        totalItems:
+          description: Общее количество записей
+          type: integer
+          example: 125
+        totalPages:
+          description: Общее количество страниц
+          type: integer
+          example: 7
+        page:
+          description: Номер страницы
+          type: integer
+          example: 1
+        pageSize:
+          description: Количество записей на странице (20/40/60)
+          type: integer
+          format: int32
+          example: 20
+      required:
+        - totalItems
+        - totalPages
+        - page
+        - pageSize
+
+    ResponseDataLoanRequestFilterAndPage:
+      description: информация о заявках на кредит Юридических Лиц
+      type: object
+      properties:
+        requestId:
+          description: Уникальный идентификатор главной заявки
+          type: string
+          example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        mainRequestId:
+          description: Номер основной заявки
+          type: string
+          example: "111000001000"
+        nameClient:
+          description: Сокращенное имя клиента
+          type: string
+          example: "ООО ИТекстиль"
+        innClient:
+          description: ИНН клиента
+          type: string
+          example: "1234567890"
+        amount:
+          description: Запрашиваемая сумма
+          type: number
+          format: int32
+          example: "50000000"
+        termMonths:
+          description: Срок кредита в месяцах
+          type: integer
+          example: 24
+        purposeId:
+          description: Идентификатор цели финансирования
+          type: integer
+          example: 1
+        createDate:
+          description: Дата создания заявки
+          type: string
+          format: date
+          example: "2004-10-19"
+        statusId:
+          description: Идентификатор статуса заявки
+          type: integer
+          example: 1
+      required:
+        - requestId
+        - mainRequestId
+        - nameClient
+        - innClient
+        - amount
+        - termMonths
+        - purposeId
+        - createDate
+        - statusId

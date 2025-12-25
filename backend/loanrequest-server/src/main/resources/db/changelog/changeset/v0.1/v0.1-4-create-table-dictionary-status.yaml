@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-1-create-table-dictionary-status
+      author: Konstantin Pyshkov
+      preConditions:
+        - onFail: MARK_RAN
+          not:
+            tableExists:
+              schemaName: public
+              tableName: dictionary_status
+      changes:
+        - createTable:
+            tableName: dictionary_status
+            schemaName: public
+            remarks: "Справочник статусов заявки."
+            columns:
+              - column:
+                  name: id
+                  type: integer
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                  remarks: "Уникальный идентификатор статуса заявки"
+              - column:
+                  name: status_name
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+                    unique: true
+                  remarks: "Короткое наименование статуса на латинице. Используется для программной обработки."
+              - column:
+                  name: status_description
+                  type: varchar(128)
+                  constraints:
+                    nullable: false
+                  remarks: "Полное наименование статуса на кириллице. Предназначено для отображения пользователям."

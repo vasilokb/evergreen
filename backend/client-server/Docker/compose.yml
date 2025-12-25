@@ -1,0 +1,37 @@
+services:
+  authorization-server:
+    container_name: client-server
+    image: cr.yandex/crpqhm9qhte79o09rkl7/client-server/client-server:test
+    ports:
+      - "30012:8080"
+    volumes:
+      - ~/.docker/config.json:/root/.docker/config.json  # Подхватывает yandex secrets
+    environment:
+      - CLIENT_SERVER_PORT=8080
+      - POSTGRES_HOST=postgresql
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${PG_CLIENT_DB_NAME}
+      - POSTGRES_USER=${PG_CLIENT_DB_USER}
+      - POSTGRES_PASSWORD=${PG_CLIENT_DB_PASSWORD}
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 450m
+        reservations:
+          cpus: "0.1"
+          memory: 300m
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/client/health"]
+      interval: 30s
+      timeout: 45s
+      retries: 5
+      start_period: 60s
+    networks:
+      - dbnet
+    restart: always
+
+networks:
+  dbnet:
+    external: true
+    name: dbnet

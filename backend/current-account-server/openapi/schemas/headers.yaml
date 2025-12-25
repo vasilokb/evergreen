@@ -1,0 +1,7 @@
+components:
+  schemas:
+    RequestId:
+      description: Уникальный идентификатор запроса (ключ идемпотентности)
+      type: string
+      format: uuid
+      example: "d4e32ab3-26ac-4d1d-a936-bf2464d77547"

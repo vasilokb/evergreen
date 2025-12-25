@@ -1,0 +1,143 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-document-files
+      author: Rodionova Alexandra
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: document_files
+      changes:
+        - createTable:
+            tableName: document_files
+            remarks: Единая таблица для хранения всех файлов документа — версий и вспомогательных вложений
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValue: gen_random_uuid()
+                  remarks: Уникальный идентификатор версии
+              - column:
+                  name: document_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Ссылка на документ
+              - column:
+                  name: version_number
+                  type: int
+                  remarks: Номер версии
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: ID автора версии
+              - column:
+                  name: actor_type
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Тип пользователя (полиморфная ссылка)
+              - column:
+                  name: uploaded_at
+                  type: timestamp with time zone
+                  defaultValue: now()
+                  constraints:
+                    nullable: false
+                  remarks: Дата загрузки (ISO 8601)
+              - column:
+                  name: file_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Имя файла с расширением
+              - column:
+                  name: file_size
+                  type: bigint
+                  remarks: Размер файла (Байты)
+              - column:
+                  name: minio_path
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                  remarks: Путь к файлу в MinIO
+              - column:
+                  name: content_hash
+                  type: char(64)
+                  constraints:
+                    nullable: false
+                  remarks: Хэш файла (SHA-256)
+              - column:
+                  name: mime_type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+                  remarks: MIME-тип файла
+              - column:
+                  name: file_type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+                  remarks: Тип файла (VERSION или ATTACHMENT)
+              - column:
+                  name: validation_status
+                  type: varchar(255)
+                  defaultValue: 'PENDING'
+                  constraints:
+                    nullable: false
+                  remarks: Статус валидации
+              - column:
+                  name: validation_errors
+                  type: jsonb
+                  remarks: Ошибки валидации
+
+        - addForeignKeyConstraint:
+            baseTableName: document_files
+            baseColumnNames: document_id
+            referencedTableName: documents
+            referencedColumnNames: id
+            constraintName: fk_document_files_document
+            onDelete: CASCADE
+            onUpdate: CASCADE
+            validate: true
+
+        - createIndex:
+            indexName: idx_document_files_document_id
+            tableName: document_files
+            columns:
+              - column:
+                  name: document_id
+
+        - createIndex:
+            indexName: idx_document_files_file_name
+            tableName: document_files
+            columns:
+              - column:
+                  name: file_name
+
+        - sql:
+            sql: ALTER TABLE document_files ADD CONSTRAINT chk_document_files_version_number CHECK (version_number >= 1);
+            dbms: postgresql
+            remarks: Проверка номера версии
+
+        - sql:
+            sql: ALTER TABLE document_files ADD CONSTRAINT chk_document_files_file_size CHECK (file_size <= 15728640);
+            dbms: postgresql
+            remarks: Ограничение размера файла (15 МБ)
+
+        - sql:
+            sql: ALTER TABLE document_files ADD CONSTRAINT chk_document_files_file_type CHECK (file_type IN ('VERSION', 'ATTACHMENT'));
+            dbms: postgresql
+            remarks: Допустимые типы файлов
+
+        - sql:
+            sql: ALTER TABLE document_files ADD CONSTRAINT chk_document_files_version_logic CHECK ((file_type = 'VERSION' AND version_number IS NOT NULL) OR (file_type = 'ATTACHMENT' AND version_number IS NULL));
+            dbms: postgresql
+            remarks: Логика заполнения version_number в зависимости от типа файла
+

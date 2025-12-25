@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema
+        targetNamespace="http://evergreen.ru/bki/GetCreditHistory"
+        elementFormDefault="qualified"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:tns="http://evergreen.ru/bki/GetCreditHistory">
+
+    <!-- Request Structure -->
+    <xs:element name="GetCreditHistory">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="client">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="organizationName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                            <xs:element name="legalAddress" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                            <xs:element name="OGRN" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                            <xs:element name="INN" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                            <xs:element name="Director" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                            <xs:element name="contactPhone" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Response Structure -->
+    <xs:element name="GetCreditHistoryResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="client">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="companyName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                            <xs:element name="INN" type="xs:string" minOccurs="1" maxOccurs="1"/>
+                            <xs:element name="requestDate" type="xs:date" minOccurs="1" maxOccurs="1"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="activeCredits" minOccurs="0" maxOccurs="1">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="credit" minOccurs="0" maxOccurs="unbounded">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="amountRemaining" type="xs:integer" minOccurs="1"/>
+                                        <xs:element name="startDate" type="xs:date" minOccurs="1"/>
+                                        <xs:element name="totalAmount" type="xs:integer" minOccurs="1"/>
+                                        <xs:element name="paidAmount" type="xs:integer" minOccurs="1"/>
+                                        <xs:element name="payments">
+                                            <xs:complexType>
+                                                <xs:sequence>
+                                                    <xs:element name="paymentCount" type="xs:integer" minOccurs="1"/>
+                                                    <xs:element name="plannedPayments" type="xs:integer" minOccurs="1"/>
+                                                </xs:sequence>
+                                            </xs:complexType>
+                                        </xs:element>
+                                        <xs:element name="overdue">
+                                            <xs:complexType>
+                                                <xs:sequence>
+                                                    <xs:element name="overdueDays" type="xs:integer" minOccurs="1"/>
+                                                    <xs:element name="overdueStatus" type="xs:string" minOccurs="1"/>
+                                                </xs:sequence>
+                                            </xs:complexType>
+                                        </xs:element>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="closedCredits" minOccurs="0" maxOccurs="1">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="credit" minOccurs="0" maxOccurs="unbounded">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="amountRemaining" type="xs:integer" minOccurs="1"/>
+                                        <xs:element name="startDate" type="xs:date" minOccurs="1"/>
+                                        <xs:element name="totalAmount" type="xs:integer" minOccurs="1"/>
+                                        <xs:element name="paidAmount" type="xs:integer" minOccurs="1"/>
+                                        <xs:element name="overdue">
+                                            <xs:complexType>
+                                                <xs:sequence>
+                                                    <xs:element name="overdueDays" type="xs:integer" minOccurs="1"/>
+                                                    <xs:element name="overdueStatus" type="xs:string" minOccurs="1"/>
+                                                </xs:sequence>
+                                            </xs:complexType>
+                                        </xs:element>
+                                        <xs:element name="closeDate" type="xs:date" minOccurs="1"/>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

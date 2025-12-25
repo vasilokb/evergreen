@@ -1,0 +1,32 @@
+serviceName: loanrequest-server
+namespace: dev
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/loanrequest-server/loanrequest-server
+  tag: develop
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: loanrequest-config
+secretName: loanrequest-postgres-secret
+imagePullSecret: yandex
+postgres:
+  configMapName: postgresql-config
+  db: bG9hbnJlcXVlc3RfZGI=         # loanrequest_db
+  user: bG9hbnJlcXVlc3RfdXNlcg==    # loanrequest_user
+  password: c2VjdXJlX3Bhc3N3b3JkMTIz # secure_password123
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30006
+kafka:
+  bootstrapServers: kafka-0.kafka.dev.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: loanrequest-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

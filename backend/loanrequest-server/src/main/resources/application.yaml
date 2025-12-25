@@ -1,0 +1,68 @@
+server:
+  port: ${LOAN_REQUEST_SERVICE_PORT:8080}
+spring:
+  application:
+    name: loanrequest-service
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+    cloud:
+      kubernetes:
+        loadbalancer:
+          mode: service
+        discovery:
+          enabled: true
+        reload:
+          enabled: true
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none  # В зависимости от потребностей
+    show-sql: true  # Для отображения SQL-запросов
+
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    driver-class-name: org.postgresql.Driver
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      topics:
+        limit-status-preliminary-approved: ${KAFKA_TOPIC:limit.status.preliminary-approved}
+        request-status-rejected-topic-name: ${KAFKA_TOPIC:request.status.rejected}
+      key-serializer: ${KAFKA_KEY_SERIALIZER:org.apache.kafka.common.serialization.StringSerializer}
+      value-serializer: ${KAFKA_VALUE_SERIALIZER:org.springframework.kafka.support.serializer.JsonSerializer}
+      acks: ${KAFKA_ACKS:all}
+      properties:
+        enable.idempotence: true
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+        retries: 3
+        replication.factor: 1
+        partitions: 1
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: TRACE
+    org:
+      springframework:
+        orm:
+          jpa: TRACE
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: TRACE
+    org.springframework.kafka: DEBUG
+    org.apache.kafka: INFO

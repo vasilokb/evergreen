@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s # Интервал сбора метрик
+
+scrape_configs:
+  - job_name: 'limit_server'              # Имя задачи сбора метрик
+    metrics_path: '/actuator/prometheus'  # Путь к эндпоинту
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+        labels:
+          application: 'limit-service'    # Метка будет добавлена к метрикам

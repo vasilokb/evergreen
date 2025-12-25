@@ -1,0 +1,11 @@
+components:
+  schemas:
+    MessageResponseDto:
+      title: Message Response Dto
+      description: Сообщение ответа
+      type: object
+      properties:
+        message:
+          title: Сообщение ответа
+          type: string
+          example: 'Статус заявки успешно изменен'

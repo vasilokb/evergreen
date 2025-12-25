@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: insert-new-position
+      author: Chakhlova Elena
+      changes:
+        - insert:
+            tableName: position
+            columns:
+              - column: { name: id, value: "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
+              - column: { name: name, value: "QA Engineer" }
+              - column: { name: deleted, valueBoolean: false }
+
+  - changeSet:
+      id: insert-new-employee
+      author: Chakhlova Elena
+      changes:
+        - insert:
+            tableName: employee
+            columns:
+              - column: { name: id, value: "e7c9de6e-472f-4ae4-8bb4-1fcb725d957b" }
+              - column: { name: first_name, value: "Sergey" }
+              - column: { name: middle_name, value: "Sergeevich" }
+              - column: { name: last_name, value: "Sergeev" }
+              - column: { name: birthday, value: "1992-08-20" }
+              - column: { name: start_date, value: "2024-06-01" }
+              - column: { name: phone_number, value: "+79997776655" }
+              - column: { name: created_at, valueDate: "2024-06-01T10:00:00" }
+              - column: { name: updated_at, valueDate: "2024-06-01T10:00:00" }
+              - column: { name: deleted, valueBoolean: false }
+              - column: { name: account_id, value: "e2a3f7c5-48ae-4f9a-91d4-31c1cbb88a55" }
+              - column: { name: position_id, value: "3fa85f64-5717-4562-b3fc-2c963f66afa6" }
+              - column: { name: manager_id, value: "aaaaaaa1-aaaa-aaaa-aaaa-aaaaaaaaaaaa" }
+
+  - changeSet:
+      id: insert-new-passport
+      author: Chakhlova Elena
+      changes:
+        - insert:
+            tableName: passport
+            columns:
+              - column: { name: id, value: "9f3cb4aa-8f8f-4ed2-9d7e-42f949e9e1d2" }
+              - column: { name: employee_id, value: "e7c9de6e-472f-4ae4-8bb4-1fcb725d957b" }
+              - column: { name: series, value: "5678" }
+              - column: { name: number, value: "123456" }
+              - column: { name: issued_by, value: "GUVM Moscow" }
+              - column: { name: division_code, value: "770-003" }
+              - column: { name: registration_address, value: "Kazan, Pushkina St, 5" }
+              - column: { name: pass_issued_on, value: "2010-09-15" }
+              - column: { name: created_at, valueDate: "2024-06-01T10:00:00" }
+              - column: { name: updated_at, valueDate: "2024-06-01T10:00:00" }
+              - column: { name: deleted, valueBoolean: false }

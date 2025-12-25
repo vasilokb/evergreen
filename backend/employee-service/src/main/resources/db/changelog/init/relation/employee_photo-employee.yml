@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-employee_photos-employee-relation
+      author: Chakhlova Elena
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: employee_id
+            baseTableName: employee_photos
+            referencedColumnNames: id
+            referencedTableName: employee
+            constraintName: fk_employee_photos_employee_id

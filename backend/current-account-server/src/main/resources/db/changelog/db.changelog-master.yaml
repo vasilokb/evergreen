@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: tables/db.changelog.yaml
+      relativeToChangelogFile: true

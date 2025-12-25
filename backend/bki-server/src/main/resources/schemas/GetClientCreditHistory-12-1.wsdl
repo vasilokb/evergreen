@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+        name="CreditHistoryService"
+        targetNamespace="http://evergreen.ru/bki/GetCreditHistory"
+        xmlns="http://schemas.xmlsoap.org/wsdl/"
+        xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:tns="http://evergreen.ru/bki/GetCreditHistory"
+        xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+
+    <types>
+        <xs:schema
+                targetNamespace="http://evergreen.ru/bki/GetCreditHistory"
+                elementFormDefault="qualified">
+            <xs:import namespace="http://evergreen.ru/bki/GetCreditHistory" schemaLocation="GetClientCreditHistory-12-1.xsd"/>
+        </xs:schema>
+    </types>
+
+    <message name="GetCreditHistoryRequest">
+        <part name="parameters" element="tns:GetCreditHistory"/>
+    </message>
+
+    <message name="GetCreditHistoryResponse">
+        <part name="parameters" element="tns:GetCreditHistoryResponse"/>
+    </message>
+
+    <portType name="CreditHistoryPortType">
+        <operation name="GetCreditHistory">
+            <input message="tns:GetCreditHistoryRequest"/>
+            <output message="tns:GetCreditHistoryResponse"/>
+        </operation>
+    </portType>
+
+    <binding name="CreditHistoryBinding" type="tns:CreditHistoryPortType">
+        <soap:binding
+                style="document"
+                transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="GetCreditHistory">
+            <soap:operation
+                    soapAction="http://evergreen.ru/bki/GetCreditHistory"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+    </binding>
+
+    <service name="CreditHistoryService">
+        <port
+                name="CreditHistoryPort"
+                binding="tns:CreditHistoryBinding">
+            <soap:address
+                    location="http://www.evergreen.ru/bki/GetCreditHistory.asmx"/>
+        </port>
+    </service>
+</definitions>

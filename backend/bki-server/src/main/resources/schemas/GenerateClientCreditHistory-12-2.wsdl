@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+        name="CreditHistoryService"
+        targetNamespace="http://evergreen.ru/bki/GenerateCreditHistory"
+        xmlns="http://schemas.xmlsoap.org/wsdl/"
+        xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:tns="http://evergreen.ru/bki/GenerateCreditHistory">
+
+    <types>
+        <xs:schema
+                targetNamespace="http://evergreen.ru/bki/GenerateCreditHistory"
+                elementFormDefault="qualified">
+            <xs:import namespace="http://evergreen.ru/bki/GenerateCreditHistory" schemaLocation="GenerateClientCreditHistory-12-2.xsd"/>
+        </xs:schema>
+    </types>
+
+    <message name="GenerateCreditHistoryRequest">
+        <part name="parameters" element="tns:GenerateCreditHistory"/>
+    </message>
+
+    <message name="GenerateCreditHistoryResponse">
+        <part name="parameters" element="tns:GenerateCreditHistoryResponse"/>
+    </message>
+
+    <portType name="CreditHistoryPortType">
+        <operation name="GenerateCreditHistory">
+            <input message="tns:GenerateCreditHistoryRequest"/>
+            <output message="tns:GenerateCreditHistoryResponse"/>
+        </operation>
+    </portType>
+
+    <binding name="GenerateCreditHistoryBinding" type="tns:CreditHistoryPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="GenerateCreditHistory">
+            <soap:operation soapAction="http://evergreen.ru/bki/GenerateCreditHistory"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+    </binding>
+
+    <service name="CreditHistoryService">
+        <port name="CreditHistoryPort" binding="tns:GenerateCreditHistoryBinding">
+            <soap:address location="http://www.evergreen.ru/bki/GenerateCreditHistory.asmx"/>
+        </port>
+    </service>
+</definitions>

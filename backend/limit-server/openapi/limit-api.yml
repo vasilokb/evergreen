@@ -1,0 +1,495 @@
+openapi: 3.0.1
+info:
+  title: Limit Service API
+  version: '1.0'
+servers:
+  - url: http://limit-server.dev.svc.cluster.local:8080
+    description: Внутренний сервис в Kubernetes (dev namespace)
+  - url: http://172.17.1.60:30004
+    description: Внешний доступ через NodePort (для тестирования)
+tags:
+  - name: Limit
+    description: Автоматический расчет и получение параметров лимитов
+  - name: LimitAdmin
+    description: Администрирование сервиса
+  - name: Dictionary
+    description: Ключи и значения констант
+  - name: LimitCompensation
+    description: Компенсирующие сценарии
+
+paths:
+  /api/v1.0/limit-service/calculate-limit:
+    post:
+      tags:
+        - Limit
+      operationId: calculateLimit
+      summary: EP 5.1 Автоматический расчет кредитного лимита.
+      description: |
+        Принимает UUID заявки на кредит (loanRequest).<br>
+        Генерирует случайную сумму лимита для указанной заявки.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'limit-models.yml#/components/schemas/LoanRequestIdDto'
+      responses:
+        '200':
+          description: Информация о лимите успешно сгенерирована
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/ApprovedAmountResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/calculate-term:
+    post:
+      tags:
+        - Limit
+      operationId: calculateTermMonths
+      summary: EP 5.2 Автоматический расчет срока одобренного лимита.
+      description: |
+        Принимает UUID заявки на кредит (loanRequest).<br>
+        Если по этой заявке уже рассчитан лимит, генерирует срок лимита от 12 до 120 месяцев.
+      parameters:
+        - name: X-Saga-ID
+          in: header
+          description: Идентификатор трассировки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '123e4567-e89b-12d3-a456-426614174000'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'limit-models.yml#/components/schemas/LoanRequestIdDto'
+      responses:
+        '200':
+          description: Информация о сроке лимита успешно сгенерирована
+          headers:
+            X-Saga-ID:
+              description: Идентификатор трассировки
+              schema:
+                type: string
+                format: uuid
+              example: '123e4567-e89b-12d3-a456-426614174000'
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/ApprovedTermMonthsResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/status:
+    patch:
+      tags:
+        - Limit
+      operationId: statusPatch
+      summary: EP 5.3 Согласование лимита вручную сотрудником банка.
+      description: |
+        Принимает UUID заявки на кредит (loanRequest) и новый статус.<br>
+        Изменяет значение статуса (decisionStatus).
+      requestBody:
+        description: Входные параметры.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'limit-models.yml#/components/schemas/DecisionStatusRequestDto'
+      responses:
+        200:
+          description: Статус успешно изменен.
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/DecisionStatusResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/limit:
+    post:
+      tags:
+        - Limit
+      operationId: getLimitInfoByLoanRequestIds
+      summary: EP 5.4 Получение списка лимитов по списку ID заявок
+      description: |
+        Принимает список UUID заявок на кредит (loanRequest).<br>
+        Возвращает список тех лимитов, которые по этим заявкам были рассчитаны.<br>
+        Если ни по одной заявке из списка еще нет лимитов, вернет пустой список.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'limit-models.yml#/components/schemas/LoanRequestIdsDto'
+      responses:
+        '200':
+          description: Информация о лимитах успешно получена.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'limit-models.yml#/components/schemas/LimitInfoResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+    get:
+      operationId: getAllLimitInfo
+      tags:
+        - LimitAdmin
+      summary: Получение подробной информации о всех лимитах.
+      responses:
+        '200':
+          description: Информация о лимитах успешно получена.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'limit-models.yml#/components/schemas/LimitResponseDto'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - LimitCompensation
+      operationId: deleteApprovedAmount
+      summary: Удаление рассчитанного кредитного лимита из БД
+      parameters:
+        - name: loanRequestId
+          in: query
+          description: Уникальный идентификатор заявки на кредит
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        '200':
+          description: Сумма рассчитанного кредитного лимита успешно удалена
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/MessageResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+
+  /api/v1.0/limit-service/calc-balance:
+    patch:
+      tags:
+        - Limit
+      operationId: updateBalanceLoanLimit
+      summary: EP 5.9 Расчет остатка по лимиту при создании дочерней заявки
+      description: |
+        Принимает UUID заявки на кредит (loanRequest)<br>
+        и сумму, взятую клиентом в рамках одобренного лимита (subRequestAmount).<br>
+        Рассчитывает и возвращает остатка по лимиту.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'limit-models.yml#/components/schemas/LoanLimitUpdateRemainingAmountRequestDto'
+      responses:
+        200:
+          description: Расчет остатка по лимиту успешно выполнен
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/LoanLimitRemainingAmountResponseDto'
+        400:
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        500:
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/return-balance:
+    post:
+      tags:
+        - LimitCompensation
+      operationId: returnBalanceLoanLimit
+      summary: Компенсирует шаг САГА 1.2
+      description: |
+        Принимает UUID заявки на кредит (loanRequest)<br>
+        и сумму, взятую клиентом в рамках одобренного лимита (subRequestAmount).<br>
+        Возвращает значение кредитного лимита к исходному состоянию
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'limit-models.yml#/components/schemas/LoanLimitUpdateRemainingAmountRequestDto'
+      responses:
+        200:
+          description: Кредитный лимит успешно компенсирован
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/MessageResponseDto'
+        400:
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        500:
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+  /api/v1.0/limit-service/enrich-status:
+    post:
+      tags:
+        - Limit
+      operationId: enrichStatus
+      summary: Kafka 1.1 Отправка сообщения об одобренном лимите и изменении статуса кредитной заявки
+      description: Отправка сообщения в kafka при изменении статуса на "Одобрено"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'limit-models.yml#/components/schemas/EnrichStatusRequestDto'
+      responses:
+        '200':
+          description: Информация о лимите успешно сгенерирована
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/LoanRequestApprovedStatusResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/limit/{id}:
+    get:
+      tags:
+        - LimitAdmin
+      operationId: getLimitByLoanRequestId
+      summary: Получение подробной информации о лимите по ID заявки на кредит
+      parameters:
+        - name: id
+          in: path
+          description: Уникальный идентификатор заявки на кредит
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        '200':
+          description: Информация о лимите успешно получена.
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/LimitResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - LimitAdmin
+      operationId: deleteLimitByLoanRequestId
+      summary: Удаление лимита по ID заявки на кредит
+      parameters:
+        - name: id
+          in: path
+          description: Уникальный идентификатор заявки на кредит
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        '200':
+          description: Информация о лимите удалена.
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/LimitResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/dictionary/decision-statuses:
+    get:
+      tags:
+        - Dictionary
+      operationId: getDecisionStatusesDictionary
+      summary: Передача справочника статусов "Решение по лимиту" на фронтенд
+      description: |
+        Возвращает список статусов в формате:<br>
+        "КЛЮЧ" : "Расшифровка значения"
+      responses:
+        '200':
+          description: Список возможных статусов по лимиту.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/term:
+    delete:
+      tags:
+        - LimitCompensation
+      operationId: deleteTermMonths
+      summary: Отмена расчета срока кредита оркестратором
+      description: |
+        EP 1.1.2 Компенсирующий сценарий <br>
+        Принимает UUID заявки на кредит (loanRequestId).<br>
+        Сбрасывает срок кредита на 0.
+      parameters:
+        - name: loanRequestId
+          in: query
+          description: Уникальный идентификатор заявки на кредит
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        '200':
+          description: Срок кредита для заявки успешно отменен
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/DeletedTermMonthsResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/rate:
+    post:
+      tags:
+        - Limit
+      operationId: calculateRate
+      summary: EP 5.7 Автоматический расчет процентной ставки одобренного лимита
+      description: |
+        Принимает UUID заявки на кредит (loanRequest).<br>
+        Вычисление процентной ставки по ID заявки на кредит.
+      parameters:
+        - name: X-Saga-ID
+          in: header
+          description: Уникальный идентификатор саги
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '123e4567-e89b-12d3-a456-426614174000'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'limit-models.yml#/components/schemas/LoanRequestIdDto'
+      responses:
+        '200':
+          description: Информация о процентной ставке успешно сгенерирована
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/ApprovedRateResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - LimitCompensation
+      operationId: deleteLimitRate
+      summary: Компенсирующий сценарий "Отмена расчета процентной ставки"
+      parameters:
+        - name: id
+          in: query
+          description: Уникальный идентификатор заявки на кредит
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        '200':
+          description: Процентная ставка для заявки успешно отменена
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/RateCancellationResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/limit-service/{limitId}:
+    get:
+      operationId: getLimitInfo
+      tags:
+        - Limit
+      summary: Получение конкретной информации о лимите
+      parameters:
+        - name: limitId
+          in: path
+          required: true
+          description: Уникальный идентификатор лимита
+          schema:
+            type: string
+            format: uuid
+          example: "b0eba458-4cd2-4793-9f08-e3482d94ae99"
+        - name: X-Request-ID
+          in: header
+          required: true
+          description: Идентификатор запроса
+          schema:
+            type: string
+            format: uuid
+          example: "04de418b-1a27-4c27-8d8f-4d13ea95d2e6"
+      responses:
+        '200':
+          description: Информация о лимите успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: 'limit-models.yml#/components/schemas/LimitSpecificInfoResponseDto'
+        '400':
+          $ref: 'limit-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'limit-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'limit-errors.yml#/components/responses/InternalServerError'

@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-1-create-table-cur-acc-2025-03-28
+      author: Pavlyuk Ivan
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: cur_acc
+      changes:
+        - createTable:
+            tableName: cur_acc
+            remarks: Таблица содержит данные по расчетному счету клиента
+            columns:
+              - column:
+                  name: cur_acc_id
+                  type: varchar(20)
+                  constraints:
+                    primaryKey: true
+                  remarks: Номер расчетного счета клиента
+              - column:
+                  name: bank_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Сокращенное наименование банка
+              - column:
+                  name: bik
+                  type: varchar(9)
+                  constraints:
+                    nullable: false
+                  remarks: БИК
+              - column:
+                  name: kpp
+                  type: varchar(9)
+                  constraints:
+                    nullable: false
+                  remarks: КПП
+              - column:
+                  name: swift_code
+                  type: varchar(11)
+                  constraints:
+                    nullable: false
+                  remarks: SWIFT-код

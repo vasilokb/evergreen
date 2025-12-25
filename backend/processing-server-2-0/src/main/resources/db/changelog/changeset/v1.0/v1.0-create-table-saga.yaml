@@ -1,0 +1,60 @@
+databaseChangeLog:
+  - changeSet:
+      id: v1-1-create-table-saga-2025-06-19
+      author: Musaev Aleksey
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: saga
+      changes:
+        - createTable:
+            tableName: saga
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKeyName: pk_saga_id
+                    primaryKey: true
+                  remarks: Идентификатор саги
+              - column:
+                  name: loan_request_id
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                  remarks: id заявки
+              - column:
+                  name: scenario_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+                  remarks: Тип сценария
+              - column:
+                  name: current_step
+                  type: integer
+                  defaultValue: "1"
+                  remarks: Шаг выполнения (текущий)(порядковый номер)
+              - column:
+                  name: status
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+                  remarks: Статус саги
+              - column:
+                  name: initiator
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+                  remarks: Инициатор запуска
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: NOW()
+                  remarks: Дата и время создания
+              - column:
+                  name: last_modified_at
+                  type: timestamptz
+                  defaultValueComputed: NOW()
+                  remarks: Дата и время последнего обновления

@@ -1,0 +1,67 @@
+server:
+  port: ${GATEWAY_SERVER_PORT:8098}
+
+gateway:
+  services:
+    client-service:
+      base-url: http://${CLIENT_SERVICE_HOST:localhost}:${CLIENT_SERVICE_PORT:8081}
+    authorization-service:
+      base-url: http://${AUTHORIZATION_SERVICE_HOST:localhost}:${AUTHORIZATION_SERVICE_PORT:8082}
+    SCORING-service:
+      base-url: http://${SCORING_SERVICE_HOST:localhost}:${SCORING_SERVICE_PORT:8083}
+    BKI-service:
+      base-url: http://${BKI_SERVICE_HOST:localhost}:${BKI_SERVICE_PORT:8084}
+    cbr-service:
+      base-url: https://www.cbr.ru/DailyInfoWebServ/DailyInfo.asmx
+    calendar-service:
+      base-url: https://calendar.kuzyak.in/api/calendar
+    news-service:
+      base-url: https://iss.moex.com/iss
+
+spring:
+  application:
+    name: gateway-server
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+  cloud:
+    kubernetes:
+      discovery:
+        enabled: true
+    gateway:
+      #      создает маршруты в шлюзе на основе зарегистрированных сервисов
+      discovery.locator.enabled: true
+      routes:
+
+        #         server
+        - id: server_route_public
+          uri: lb://server
+          predicates:
+            - Path=/server/**
+          filters:
+            - CircuitBreaker=myCircuitBreaker
+    openfeign:
+      okhttp:
+        enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+bki:
+  soap:
+    template:
+      path: classpath:soap/credit-history-request.xml
+
+cbr:
+  soap:
+    url: ${CBR_SOAP_URL:https://www.cbr.ru/DailyInfoWebServ/DailyInfo.asmx}  # <-- URL ЦБ РФ
+
+weatherapi:
+  key: ${WEATHER_API_KEY:7f6e904ab0ff43c8840135626250210}
+  url: ${WEATHER_API_URL:http://api.weatherapi.com/v1/current.json}
+
+api-fns:
+  key: ${API-FNS_KEY:06e646402b2496339b66080bf1c3c6eb406cc71a}
+  egr_url: ${API-FNS_EGR_URL:https://api-fns.ru/api/egr}

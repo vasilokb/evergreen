@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_table_passport
+      author: Maksim Piva
+      changes:
+        - dropTable:
+            tableName: passport

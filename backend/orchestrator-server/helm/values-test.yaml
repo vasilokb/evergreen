@@ -1,0 +1,28 @@
+serviceName: orchestrator-server
+namespace: test
+replicaCount: 1
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/orchestrator-server/orchestrator-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: orchestrator-config
+secretName: orchestrator-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "500m"
+    memory: "256Mi"
+  limits:
+    cpu: "1"
+    memory: "512Mi"
+postgres:
+  configMapName: postgresql-config
+  db: ""
+  user: ""
+  password: ""
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30018

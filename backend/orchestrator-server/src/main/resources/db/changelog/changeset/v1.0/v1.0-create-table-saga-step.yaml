@@ -1,0 +1,71 @@
+databaseChangeLog:
+  - changeSet:
+      id: v1-1-create-table-saga-step-2025-06-19
+      author: Musaev Aleksey
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: saga_step
+      changes:
+        - createTable:
+            tableName: saga_step
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKeyName: pk_saga_step_id
+                    primaryKey: true
+                  remarks: Идентификатор шага
+              - column:
+                  name: step_name
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+                    unique: true
+                  remarks: Уникальное название шага
+              - column:
+                  name: scenario_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+                  remarks: Тип сценария
+              - column:
+                  name: step_order
+                  type: integer
+                  constraints:
+                    nullable: false
+                  remarks: Порядок выполнения шага в сценарии
+              - column:
+                  name: service_name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                  remarks: Название микросервиса
+              - column:
+                  name: action_endpoint
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Эндпоинт для выполнения
+              - column:
+                  name: compensation_endpoint
+                  type: varchar(255)
+                  constraints:
+                    nullable: true
+                  remarks: Эндпоинт для компенсации
+              - column:
+                  name: expected_status
+                  type: integer
+                  remarks: Ожидаемый HTTP-статус
+              - column:
+                  name: max_retries
+                  type: integer
+                  constraints:
+                    checkConstraint: "max_retries >= 0"
+                  remarks: Максимальное количество попыток
+              - column:
+                  name: retry_interval
+                  type: integer
+                  remarks: Интервал между попытками в секундах

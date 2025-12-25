@@ -1,0 +1,110 @@
+server:
+  port: ${EMPLOYEE_SERVER_PORT:8080}
+
+spring:
+  application:
+    name: employee-server
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+  cloud:
+    kubernetes:
+      loadbalancer:
+        mode: service
+      discovery:
+        enabled: true
+      reload:
+        enabled: true
+  servlet:
+    multipart:
+      max-request-size: 10MB
+      max-file-size: 10MB
+
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka-0.kafka.test.svc.cluster.local:9092}  # Адрес Kafka в кластере
+      properties:
+        max.block.ms: ${CONNECTION_TIMEOUT:30000} # Время ожидания (time-waiting)
+        retry.backoff.ms: 1000                    # Интервал между попытками
+        acks: all                                 # Подтверждение всех записей
+        enable.idempotence: true                  # Идемпотентность продюсера
+        max.in.flight.requests.per.connection: 5 # Количество незавершённых запросов
+    properties:
+      auto.create.topics.enable: true             # Автоматическое создание топиков
+      retention.ms: 604800000                      # Хранение сообщений 7 дней
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 3000
+      maximum-pool-size: 10
+      idle-timeout: 600000
+      validation-timeout: 5000
+      leak-detection-threshold: 2000
+      connection-test-query: SELECT 1
+      initialization-fail-timeout: 30000
+  data:
+    mongodb:
+      host: ${MONGO_HOST}
+      port: ${MONGO_PORT}
+      database: ${MONGO_DB}
+      username: ${MONGO_USER}
+      password: ${MONGO_PASSWORD}
+      authentication-database: admin
+      auto-index-creation: true
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    contexts: dev
+
+notification:
+  kafka:
+    serviceSource: employee-service
+    topics:
+      registration-success: UserRegistrationSuccessPayload
+      password-reset: notification.user.password.reset
+      welcome-email: notification.user.welcome.email
+      profile-update: ProfileUpdatePayload
+
+jpa:
+  database-platform: org.hibernate.dialect.PostgreSQLDialect
+  hibernate:
+    ddl-auto: validate
+  show-sql: true
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: INFO
+    org:
+      springframework:
+        orm:
+          jpa: INFO
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: INFO
+
+springdoc:
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui
+
+services:
+  gateway:
+    url: ${GATEWAY_SERVER_URL:gateway-server.test.svc.cluster.local:8080}
+  loandeal:
+    url: ${LOANDEAL_SERVICE_URL:loandeal-service.test.svc.cluster.local:8080}
+  current-account:
+    url: ${CURRENT_ACCOUNT_URL:current-account-server.test.svc.cluster.local:8080}
+  auth-server:
+    url: ${AUTHORIZATION_SERVER_URL:authorization-server-2-0.test.svc.cluster.local:8080}
+    validate-url: ${AUTHORIZATION_SERVER_VALIDATE_URL:http://authorization-server-2-0.test.svc.cluster.local:8080/api/auth/v1.0/token/validate}

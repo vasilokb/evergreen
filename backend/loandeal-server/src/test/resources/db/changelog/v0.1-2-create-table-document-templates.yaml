@@ -1,0 +1,54 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-2-create-table-document-templates-2025-11-05
+      author: Paliachynski Illia
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: document_templates
+      changes:
+        - createTable:
+            tableName: document_templates
+            remarks: Таблица содержит данные о шаблонах документов
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  defaultValueComputed: gen_random_uuid()
+                  constraints:
+                    primaryKey: true
+                  remarks: Уникальный идентификатор шаблона документа
+              - column:
+                  name: code
+                  type: text
+                  constraints:
+                    nullable: false
+                    unique: true
+                  remarks: Кодовое имя шаблона, используется для поиска
+              - column:
+                  name: name
+                  type: text
+                  constraints:
+                    nullable: false
+                  remarks: Отображаемое название шаблона
+              - column:
+                  name: content
+                  type: text
+                  constraints:
+                    nullable: false
+                  remarks: Содержимое шаблона
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+                  remarks: Дата и время создания шаблона
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+                  remarks: Дата и время последнего обновления шаблона

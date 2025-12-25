@@ -1,0 +1,54 @@
+databaseChangeLog:
+  - changeSet:
+      id: v1.0-create_table-log
+      author: Aleksandr Grigorev
+      preConditions:
+        - onFail: MARK_RAN
+          and:
+            - not:
+                tableExists:
+                  schemaName: public
+                  tableName: log
+            - tableExists:
+                schemaName: public
+                tableName: notification
+      changes:
+        - createTable:
+            tableName: log
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: notification_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: log_title
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: log_message
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error_message
+                  type: TEXT
+              - column:
+                  name: attempt_count
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: log
+            baseColumnNames: notification_id
+            constraintName: fk_log_notification
+            referencedTableName: notification
+            referencedColumnNames: id
+            onDelete: CASCADE

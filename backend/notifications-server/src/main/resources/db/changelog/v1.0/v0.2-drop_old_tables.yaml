@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_old_tables
+      author: Aleksandr Grigorev
+      changes:
+
+        - dropTable:
+            tableName: log
+            cascadeConstraints: true
+
+        - dropTable:
+            tableName: notification
+            cascadeConstraints: true
+
+        - dropTable:
+            tableName: template
+            cascadeConstraints: true

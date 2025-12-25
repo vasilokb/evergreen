@@ -1,0 +1,520 @@
+openapi: 3.0.1
+info:
+  title: Loan Deal Service API
+  description: API для сделок
+  version: '1.0'
+x-lombok-builder-default: true
+servers:
+  - url: http://loandeal-server.dev.svc.cluster.local:8080
+    description: Внутренний сервис в Kubernetes (dev namespace)
+  - url: http://172.17.1.60:30005
+    description: Внешний доступ через NodePort (для тестирования)
+paths:
+  /api/v1.0/loandeal-service/loandeal:
+    post:
+      tags:
+        - LoanDeal
+      summary: EP 6.1 Создание сделки на кредит
+      description: Создает новую сделку на кредит
+      operationId: createLoanDeal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loandeal-models.yml#/components/schemas/LoanDealDto'
+      responses:
+        '201':
+          description: Данные по сделке успешно сохранены
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/LoanDealResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/deals:
+    post:
+      tags:
+        - LoanDeal
+      operationId: getLoanDealsByInnClient
+      summary: EP 6.4 Получение информации о сделках клиента
+      description: Получить информацию о сделках клиента по его ИНН
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loandeal-models.yml#/components/schemas/GetLoanDealsByInnClientRequestDto'
+      responses:
+        '200':
+          description: Информация о сделке успешно получена.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'loandeal-models.yml#/components/schemas/GetLoanDealResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+    get:
+      tags:
+        - LoanDeal
+      operationId: getLoanDealsWithFilterAndPagination
+      summary: EP 6.7 Реестр кредитных сделок и использование фильтрации.
+      description: |
+        Получить информацию о сделках c фильтрацией по параметрам,<br>
+        с пагинацией (постраничным отображением) и сортировкой.
+      parameters:
+        - name: creditNumber
+          in: query
+          description: Идентификатор кредитного договора
+          schema:
+            type: string
+            example: 'EVG-0101-0001-001'
+        - name: nameClient
+          in: query
+          description: Сокращенное имя клиента
+          schema:
+            type: string
+            example: 'ООО ИТекстиль'
+        - name: innClient
+          in: query
+          description: ИНН клиента
+          schema:
+            type: string
+            pattern: '^[0-9]{10}$|^[0-9]{12}$'
+            example: '3664069315'
+        - name: approvedAmount
+          in: query
+          description: Одобренная сумма лимита
+          schema:
+            type: number
+            example: 3500000.00
+        - name: takenAmount
+          in: query
+          description: Запрашиваемая сумма по траншу
+          schema:
+            type: number
+            example: 1500000.00
+        - name: approvedRate
+          in: query
+          description: Одобренная процентная ставка
+          schema:
+            type: number
+            example: 13.00
+        - name: termTranche
+          in: query
+          description: Срок транша на кредит
+          schema:
+            type: integer
+            example: 12
+        - name: createDateFrom
+          in: query
+          description: Дата и время создания сделки (для указания диапазона "от")
+          schema:
+            type: string
+            format: date-time
+            example: '2024-12-26T12:34:56Z'
+        - name: createDateTo
+          in: query
+          description: Дата и время создания сделки (для указания диапазона "до")
+          schema:
+            type: string
+            format: date-time
+            example: '2024-12-27T12:34:56Z'
+        - name: remainingAmount
+          in: query
+          description: Остаток по лимиту
+          schema:
+            type: number
+            example: 2000000.00
+        - name: status
+          in: query
+          description: Статус договора
+          schema:
+            type: string
+            enum: [ FORMATION, REJECTED_BY_CLIENT, ISSUED ]
+          example: ISSUED
+        - name: agreement
+          in: query
+          description: Необходимость дополнительного согласования сделки
+          schema:
+            type: boolean
+          example: false
+        - name: agreementStatus
+          in: query
+          description: Результат согласования второй руки
+          schema:
+            type: string
+            enum: [ AGREED, APPROVAL_PROCESS, NOT_AGREED ]
+          example: AGREED
+        - name: page
+          in: query
+          description: Номер страницы
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            example: 1
+        - name: pageSize
+          in: query
+          description: Количество записей на странице (20/40/60)
+          schema:
+            type: integer
+            enum: [ 20, 40, 60 ]
+            default: 20
+            example: 20
+        - name: sortBy
+          in: query
+          description: Поле для сортировки
+          schema:
+            type: string
+            enum: [ creditNumber, nameClient, innClient, createDate ]
+            default: createDate
+            example: createDate
+        - name: sortDirection
+          in: query
+          description: Направление сортировки
+          schema:
+            type: string
+            enum: [ asc, desc ]
+            default: desc
+            example: desc
+      responses:
+        '200':
+          description: Информация о сделке успешно получена.
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/GetLoanDealsResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/auto-transfer-cash/autofill:
+    get:
+      tags:
+        - PayOrder
+      summary: Автозаполнение полей
+      description: Заполнение полей по данным плательщика, получателя и назначения платежа
+      operationId: getPayOrderByLoanId
+      parameters:
+        - name: dealId
+          in: query
+          description: Уникальный номер сделки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "412e8401-e29b-41d4347645440001"
+      responses:
+        '200':
+          description: Данные плательщика, получателя и назначения платежа успешно получены
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/PayOrderResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/edit/{dealId}:
+    patch:
+      tags:
+        - LoanDeal
+      operationId: setLoanDealParamsById
+      summary: EP 6.2 Изменение параметров сделки
+      parameters:
+        - name: dealId
+          in: path
+          description: Уникальный идентификатор записи
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loandeal-models.yml#/components/schemas/ChangeLoanDealRequestDto'
+      responses:
+        '200':
+          description: Информация об успехе
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/ChangeLoanDealResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/schemas/ErrorDto'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/schemas/ErrorDto'
+
+  /api/v1.0/loandeal-service/approval/{deal_id}:
+    patch:
+      tags:
+        - LoanDeal
+      summary: EP 6.5.2 Согласование/одобрение сделки на этапе выдачи начальником отдела
+      description: Обновляет статус сделки
+      operationId: updateAgreementStatus
+      parameters:
+        - name: deal_id
+          in: path
+          required: true
+          description: ID сделки
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loandeal-models.yml#/components/schemas/AgreementStatusUpdate'
+      responses:
+        '200':
+          description: Операция успешно завершена
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/LoanDealUpdateStatusResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/loandeal/for-approval:
+    patch:
+      tags:
+        - LoanDeal
+      summary: EP 6.5.1 Отправка на согласование сделки на этапе выдачи
+      description: Отправка сделки на согласование
+      operationId: sendLoanDealForApproval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loandeal-models.yml#/components/schemas/SendDealForApprovalRequestDto'
+      responses:
+        '200':
+          description: Отправка на согласование выполнена успешно
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/SendDealForApprovalResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/change-status/{dealId}:
+    patch:
+      tags:
+        - LoanDeal
+      summary: EP 6.3 Изменение статуса договора
+      description: Изменение статуса договора
+      operationId: changeLoanDealStatus
+      parameters:
+        - name: dealId
+          in: path
+          description: Уникальный идентификатор договора
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '412e8401-e29b-41d4-a716-347645440001'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loandeal-models.yml#/components/schemas/ChangeLoanDealStatusRequestDto'
+      responses:
+        '200':
+          description: Статус договора успешно изменен
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/ChangeLoanDealStatusResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '422':
+          $ref: 'loandeal-errors.yml#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/autofill:
+    get:
+      tags:
+        - LoanDeal
+      summary: Автозаполнение полей по сделке на кредит
+      operationId: getLoanDealAutofill
+      parameters:
+        - name: dealId
+          in: query
+          description: Уникальный идентификатор сделки
+          required: true
+          schema:
+            type: string
+            format: string
+            pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+            example: "412e8401-e29b-41d4-a716-347645440001"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/LoanDealAutofillResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/deals/{dealId}:
+    get:
+      tags:
+        - LoanDeal
+      operationId: getLoanDealsByUUIDClient
+      summary: EP 6.11 Получение информации о сделке клиента
+      description: Получить информацию о сделках клиента по его UUID
+      parameters:
+        - name: dealId
+          in: path
+          description: Уникальный идентификатор записи
+          required: true
+          schema:
+            type: string
+            format: string
+            example: "412e8401-e29b-41d4-a716-347645440001"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/GetInfoLoanDealResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/{currAccId}/active-deals:
+    get:
+      tags:
+        - LoanDeal
+      operationId: checkDealsExistence
+      summary: EP 9.3.5 Проверка наличия активных сделок для закрытия расчетного счета
+      description: Проверка активных кредитных сделок по счёту. Запрос инициирован сервисом MS Processing в рамках процесса закрытия расчетного счета. Проверяет наличие сделок в статусах 'UNDER APPROVAL', 'ISSUED', 'ERROR' или 'PAYMENT_FAILURE_DUE_TO_BANK'.
+      parameters:
+        - name: currAccId
+          in: path
+          description: Уникальный идентификатор расчётного счёта
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "412e8401-e29b-41d4-a716-347645440001"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/CheckDealsExistenceResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/loandeal/{dealId}/documents/{documentId}:
+    get:
+      tags:
+        - LoanDeal
+      operationId: getUploadedDealDocument
+      summary: EP 6.10.2 Просмотр загруженной документации по сделке
+      description: Предоставление возможности просмотра загруженного документа по сделке сотруднику Банка с ролью Клиентский менеджер, Кредитный аналитик.
+      parameters:
+        -   name: dealId
+            in: path
+            description: Уникальный идентификатор сделки
+            required: true
+            schema:
+              type: string
+              format: uuid
+              example: "412e8401-e29b-41d4-a716-347645440001"
+        -   name: documentId
+            in: path
+            description: Уникальный идентификатор документа
+            required: true
+            schema:
+              type: string
+              format: uuid
+              example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/GetUploadedDealDocumentResponceDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'
+
+  /api/v1.0/loandeal-service/{dealId}:
+    get:
+      tags:
+        - LoanDeal
+      operationId: getLoanDealInfo
+      summary: EP 6.8.1 Получение данных по сделке
+      description: Данный метод позволяет сотруднику с соответствующим правом получить данные по сделке конкретного клиента.
+      parameters:
+        - name: dealId
+          in: path
+          description: Уникальный идентификатор записи
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '412e8401-e29b-41d4-a716-347645440001'
+      responses:
+        '200':
+          description: 200 OK + данные по сделке
+          content:
+            application/json:
+              schema:
+                $ref: 'loandeal-models.yml#/components/schemas/GetLoanDealInfoResponseDto'
+        '400':
+          $ref: 'loandeal-errors.yml#/components/responses/BadRequest'
+        '404':
+          $ref: 'loandeal-errors.yml#/components/responses/NotFound'
+        '500':
+          $ref: 'loandeal-errors.yml#/components/responses/InternalServerError'

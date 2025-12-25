@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_client_information_check_constraints
+      author: Pyshkov Konstantin
+      comment: Add check constraints for client_information table data validation
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE client_information
+              ADD CONSTRAINT chk_client_information_inn_format
+              CHECK (inn ~ '^[0-9]{10}$' OR inn ~ '^[0-9]{12}$')
+        - sql:
+            sql: >
+              ALTER TABLE client_information
+              ADD CONSTRAINT chk_client_information_ogrn_format
+              CHECK (ogrn ~ '^[0-9]{13}$' OR ogrn ~ '^[0-9]{15}$')

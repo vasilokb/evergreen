@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: insert-table-purpose
+      author: Alex Grigorev
+      changes:
+        - insert:
+            tableName: purpose
+            columns:
+              - column:
+                  name: name
+                  value: WORKING_CAPITAL
+              - column:
+                  name: description
+                  value: Пополнение оборотных средств
+        - insert:
+            tableName: purpose
+            columns:
+              - column:
+                  name: name
+                  value: EXPANSION
+              - column:
+                  name: description
+                  value: Расширение бизнеса
+        - insert:
+            tableName: purpose
+            columns:
+              - column:
+                  name: name
+                  value: REFINANCE
+              - column:
+                  name: description
+                  value: Рефинансирование
+        - insert:
+            tableName: purpose
+            columns:
+              - column:
+                  name: name
+                  value: ASSET_FINANCE
+              - column:
+                  name: description
+                  value: Приобретение оборудования/средств бизнеса
+        - insert:
+            tableName: purpose
+            columns:
+              - column:
+                  name: name
+                  value: CONTRACT_44FZ
+              - column:
+                  name: description
+                  value: Исполнение контракта 44-ФЗ
+        - insert:
+            tableName: purpose
+            columns:
+              - column:
+                  name: name
+                  value: CONTRACT_223FZ
+              - column:
+                  name: description
+                  value: Исполнение контракта 223-ФЗ

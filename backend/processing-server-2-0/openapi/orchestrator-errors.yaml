@@ -1,0 +1,38 @@
+components:
+  schemas:
+    ErrorDto:
+      title: ErrorDto
+      description: Схема для всех ответов с ошибками.
+      type: object
+      properties:
+        message:
+          title: message
+          description: Описание ошибки
+          type: string
+          readOnly: true
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Некорректный запрос. Проверьте параметры"
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Сервер не может найти данные согласно запросу"
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Ошибка сервера. Повторите попытку позже"

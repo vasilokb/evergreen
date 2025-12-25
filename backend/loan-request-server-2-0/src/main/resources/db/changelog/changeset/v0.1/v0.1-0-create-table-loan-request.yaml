@@ -1,0 +1,97 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-loan-request
+      author: Alex Grigorev
+      preConditions:
+        - onFail: MARK_RAN
+          not:
+            tableExists:
+              schemaName: public
+              tableName: loan_request
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_loan_request
+                  name: request_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: main_request_id
+                  type: BIGINT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: create_date
+                  type: timestamp
+              - column:
+                  constraints:
+                    nullable: false
+                  name: amount
+                  type: DECIMAL
+              - column:
+                  constraints:
+                    nullable: false
+                  name: term_months
+                  type: SMALLINT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: purpose_id
+                  type: INT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: manager_id
+                  type: UUID
+              - column:
+                  name: close_date
+                  type: timestamp
+              - column:
+                  constraints:
+                    nullable: false
+                  name: status_id
+                  type: INT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: pledge_id
+                  type: INT
+              - column:
+                  name: comment
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: name_client
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: form_ownership
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: inn_client
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: ogrn_client
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: okved_client
+                  type: VARCHAR(255)
+            tableName: loan_request

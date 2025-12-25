@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-3-alter-table-loan-deal-2025-06-19
+      author: Illia Paliachynski
+      changes:
+        - renameColumn:
+            tableName: loan_deal
+            oldColumnName: term_tranch
+            newColumnName: term_tranche
+        - renameColumn:
+            tableName: loan_deal
+            oldColumnName: repay_tranch
+            newColumnName: repay_tranche
+        - sql:
+            sql: ALTER TABLE loan_deal ADD CONSTRAINT ck_loan_deal_term_tranche CHECK (term_tranche BETWEEN 0 AND 120)

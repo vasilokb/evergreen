@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-account_role-role-relation
+      author: Tatarinov Anton
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: role_id
+            baseTableName: account_role
+            referencedColumnNames: role_id
+            referencedTableName: role
+            constraintName: fk_account_role_role_id

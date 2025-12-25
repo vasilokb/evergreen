@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: delete_value_to_login_attempt
+      author: Tatarinov Anton
+      changes:
+        - delete:
+            tableName: login_attempt
+            where: "auth_source_id IS NOT NULL"

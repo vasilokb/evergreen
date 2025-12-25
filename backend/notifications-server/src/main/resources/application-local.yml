@@ -1,0 +1,12 @@
+spring:
+  kafka:
+    admin:
+      properties:
+        auto.create.topics.enable: true
+    consumer:
+      properties:
+        allow.auto.create.topics: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notification_service_db
+    username: postgres
+    password: postgres

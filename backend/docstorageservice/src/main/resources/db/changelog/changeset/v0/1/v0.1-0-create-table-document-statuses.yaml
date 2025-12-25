@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-document-statuses
+      author: Rodionova Alexandra
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: document_statuses
+      changes:
+        - createTable:
+            tableName: document_statuses
+            remarks: Справочник статусов документов для workflow
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValue: gen_random_uuid()
+                  remarks: Уникальный идентификатор статуса
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                  remarks: Название статуса
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValue: now()
+                  constraints:
+                    nullable: false
+                  remarks: Дата создания (ISO 8601)

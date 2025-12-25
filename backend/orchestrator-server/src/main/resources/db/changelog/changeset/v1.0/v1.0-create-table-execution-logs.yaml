@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: v1-1-create-table-execution-logs-2025-06-19
+      author: Musaev Aleksey
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: execution_logs
+      changes:
+        - createTable:
+            tableName: execution_logs
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                  remarks: Идентификатор лога
+              - column:
+                  name: saga_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_saga_id
+                    referencedTableName: sagas
+                    referencedColumnNames: id
+                    nullable: false
+                  remarks: Ссылка на сагу
+              - column:
+                  name: saga_steps_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_saga_steps_id
+                    referencedTableName: saga_steps
+                    referencedColumnNames: id
+                    nullable: false
+                  remarks: Ссылка на шаг сценария
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                  remarks: Статус выполнения
+              - column:
+                  name: request_body
+                  type: jsonb
+                  constraints:
+                    nullable: true
+                  remarks: Тело запроса
+              - column:
+                  name: response_body
+                  type: jsonb
+                  constraints:
+                    nullable: true
+                  remarks: Тело ответа
+              - column:
+                  name: error_message
+                  type: text
+                  constraints:
+                    nullable: true
+                  remarks: Сообщение об ошибке
+              - column:
+                  name: executed_at
+                  type: timestamptz
+                  defaultValueComputed: NOW()
+                  remarks: Время выполнения шага

@@ -1,0 +1,42 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-pledge
+      author: Alex Grigorev
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: pledge
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_pledge
+                  name: id
+                  type: INT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: name
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: description
+                  type: VARCHAR(255)
+            tableName: pledge
+        - addUniqueConstraint:
+            columnNames: name
+            constraintName: uc_pledge_name
+            tableName: pledge
+        - addForeignKeyConstraint:
+            baseColumnNames: pledge_id
+            baseTableName: loan_request
+            constraintName: FK_LOAN_REQUEST_ON_PLEDGE
+            referencedColumnNames: id
+            referencedTableName: pledge

@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-create-table-loan-request.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-create-table-sub-request.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-create-table-status.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-create-table-purpose.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-create-table-pledge.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-insert-table-status.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-insert-table-pledge.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-insert-table-purpose.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-insert-table-status-delete.yaml
+  - include:
+      file: db/changelog/changeset/v0.1/v0.1-0-create-table-outbox-event.yaml

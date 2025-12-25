@@ -1,0 +1,85 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-7-insert-table-dictionary-pledge
+      author: Aleksandra Rodionova
+      preConditions:
+        - onFail: MARK_RAN
+          and:
+            - tableExists:
+                tableName: pledge
+            - sqlCheck:
+                expectedResult: 0
+                sql: "SELECT COUNT(*) FROM pledge"
+      changes:
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: id
+                  value: 1
+              - column:
+                  name: name
+                  value: "guarantee_of_founders"
+              - column:
+                  name: description
+                  value: "Поручительство учредителей"
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: id
+                  value: 2
+              - column:
+                  name: name
+                  value: "guarantee_of_third_parties"
+              - column:
+                  name: description
+                  value: "Поручительство третьих лиц"
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: id
+                  value: 3
+              - column:
+                  name: name
+                  value: "real_estate_collateral"
+              - column:
+                  name: description
+                  value: "Залог недвижимости"
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: id
+                  value: 4
+              - column:
+                  name: name
+                  value: "movable_property_collateral"
+              - column:
+                  name: description
+                  value: "Залог движимого имущества"
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: id
+                  value: 5
+              - column:
+                  name: name
+                  value: "bank_guarantee"
+              - column:
+                  name: description
+                  value: "Банковская гарантия"
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: id
+                  value: 6
+              - column:
+                  name: name
+                  value: "insurance_guarantee"
+              - column:
+                  name: description
+                  value: "Страховая гарантия"

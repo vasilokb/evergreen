@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-1-create-table-deal-limit-2025-03-28
+      author: Pavlyuk Ivan
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+                tableName: deal_limit
+      changes:
+        - createTable:
+            tableName: deal_limit
+            remarks: Таблица содержит данные предоставленному лимиту по заявке клиента
+            columns:
+              - column:
+                  name: limit_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                  remarks: Идентификатор записи лимита
+              - column:
+                  name: approved_amount
+                  type: decimal(15,2)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "approved_amount BETWEEN 3000000 AND 100000000"
+                  remarks: Одобренная сумма лимита
+              - column:
+                  name: approved_rate
+                  type: decimal(5,2)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "approved_rate >= 0"
+                  remarks: Одобренная процентная ставка
+              - column:
+                  name: approved_term_months
+                  type: int4
+                  constraints:
+                    nullable: false
+                    checkConstraint: "approved_term_months BETWEEN 12 AND 120"
+                  remarks: Одобренный срок кредита в месяцах
+              - column:
+                  name: remaining_amount
+                  type: decimal(15,2)
+                  constraints:
+                    nullable: false
+                    checkConstraint: "remaining_amount >= 0"
+                  remarks: Остаток по лимиту

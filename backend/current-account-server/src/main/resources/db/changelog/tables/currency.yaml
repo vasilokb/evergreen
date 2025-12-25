@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1.0-create-table-currency
+      author: Vladislav Kovalevskiy
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: currency
+      changes:
+        - createTable:
+            tableName: currency
+            remarks: Справочник содержит информацию о валютах
+            columns:
+              - column:
+                  name: code_currency
+                  type: char(3)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_currency
+                    nullable: false
+                  remarks: Трехбуквенный код (стандарт ISO 4217)
+              - column:
+                  name: title
+                  type: varchar(128)
+                  remarks: Наименование валюты
+                  constraints:
+                    nullable: false

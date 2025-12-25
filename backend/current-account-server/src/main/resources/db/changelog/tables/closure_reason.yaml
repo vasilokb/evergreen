@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1.0-create-table-closure_reason
+      author: Darafeyeu Pavel
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: closure_reason
+      changes:
+        - createTable:
+            tableName: closure_reason
+            remarks: Справочник с причинами закрытия счета
+            columns:
+              - column:
+                  name: id
+                  type: INT
+                  remarks: Уникальный идентификатор значения обеспечения обязательств
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_closure_reason
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(100)
+                  remarks: Короткое наименование причин закрытия счета. Используется для программной обработки
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: varchar(255)
+                  remarks: Полное наименование причин закрытия счета. Предназначено для отображения пользователям.
+                  constraints:
+                    nullable: false

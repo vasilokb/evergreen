@@ -1,0 +1,227 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.2'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.sonarqube' version '4.0.0.2929'
+    id 'jacoco'
+    id 'org.jetbrains.kotlin.jvm' version '1.9.25'
+    id 'org.jetbrains.kotlin.kapt' version '1.9.25'
+    id 'org.jetbrains.kotlin.plugin.spring' version '1.9.25'
+    id "org.jetbrains.kotlin.plugin.jpa" version '1.9.25'
+    id "org.jetbrains.kotlin.plugin.allopen" version "1.9.25"
+    id 'org.openapi.generator' version '7.11.0'
+    id 'com.diffplug.spotless' version '6.25.0'
+}
+
+
+group = 'ru.aston.lab'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    set('springCloudVersion', "2024.0.0")
+}
+
+kapt {
+    arguments {
+        arg("mapstruct.defaultComponentModel", "spring")
+        arg("mapstruct.unmappedTargetPolicy", "IGNORE")
+        arg("mapstruct.verbose", "true")
+        arg("mapstruct.suppressGeneratorTimestamp", "true")
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.kafka:spring-kafka'
+
+    implementation "org.springframework.cloud:spring-cloud-starter-kubernetes-client"
+    implementation "org.springframework.cloud:spring-cloud-kubernetes-client-loadbalancer:3.2.0"
+    implementation "org.springframework.cloud:spring-cloud-starter-openfeign"
+
+    implementation 'org.liquibase:liquibase-core'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    implementation 'com.fasterxml.jackson.module:jackson-module-kotlin'
+    implementation 'org.jetbrains.kotlin:kotlin-reflect'
+
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
+
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+    kapt 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    implementation 'io.micrometer:micrometer-core'
+    runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+
+    implementation 'com.opencsv:opencsv:5.7.0'
+
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
+    testImplementation "org.mockito.kotlin:mockito-kotlin:3.2.0"
+    testImplementation "com.ninja-squad:springmockk:4.0.2"
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.wiremock:wiremock-standalone:3.3.1'
+
+}
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll '-Xjsr305=strict'
+    }
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()  // Указываем использование JUnit для выполнения тестов
+}
+
+tasks.test {
+    finalizedBy jacocoTestReport  // ✅ Jacoco запускается ПОСЛЕ тестов, но не триггерит их
+}
+
+tasks.jacocoTestReport {
+    dependsOn test
+    reports {
+        csv.required = false  // Не генерируем CSV отчёт
+        xml.required = true    // Генерируем XML отчёт
+        html.required = true   // Генерируем HTML отчёт
+    }
+    afterEvaluate {     // Исключение классов из покрытия
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, excludes: [
+                    "**/config/**",
+                    "**/model/**",
+                    "**/api/**",
+                    "**/dto/**"
+            ])
+        }))
+    }
+}
+
+tasks.compileJava {
+    dependsOn(tasks.openApiGenerate)
+}
+
+tasks.compileKotlin {
+    dependsOn(tasks.openApiGenerate)
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KaptGenerateStubs) {
+    dependsOn tasks.openApiGenerate
+}
+
+
+spotless {
+    kotlin {
+        ktfmt('0.48')
+                .kotlinlangStyle()
+        target 'src/**/*.kt'
+        targetExclude '**/build/**', '**/generated/**'
+    }
+    enforceCheck = false // Проверка при Build - при true build упадет при неуспешной проверке стиля
+}
+
+tasks.register('installPrePushHook') {
+    group = 'git'
+    description = 'Устанавливает pre-push git hook для проверки форматирования кода'
+    doLast {
+        def gradlewBatPath = new File("$rootDir/gradlew.bat").absolutePath.replace('\\', '/')
+        def hookFile = file('.git/hooks/pre-push')
+        if (hookFile.exists()) {
+            hookFile.delete()
+            println "ℹ️ Pre-push уже был установлен! Удаление и переустановка"
+        }
+        hookFile.text = '''#!/bin/sh
+
+
+##### SPOTLESS HOOK START #####
+SPOTLESS_EXECUTOR=''' + gradlewBatPath + '''
+if ! $SPOTLESS_EXECUTOR spotlessCheck ; then
+    echo 1>&2 "spotless обнаружил ошибку, произведено реформатирование кода, сделайте commit и повторите попытку"
+    $SPOTLESS_EXECUTOR spotlessApply
+    exit 1
+fi
+##### SPOTLESS HOOK END #####
+'''
+        hookFile.setExecutable(true)
+        println "✅ Pre-push установлен .git/hooks/pre-push"
+    }
+
+}
+
+
+tasks.register('uninstallPrePushHook') {
+    group = 'git'
+    description = 'Удаляет pre-push git hook'
+    doLast {
+        def hookFile = file('.git/hooks/pre-push')
+        if (hookFile.exists()) {
+            hookFile.delete()
+            println "✅ Pre-push hook удален"
+        } else {
+            println "ℹ️  Pre-push hook не найден"
+        }
+    }
+}
+
+tasks.build {
+    dependsOn tasks.installPrePushHook
+}
+
+allOpen {
+    annotations("jakarta.persistence.Entity")
+}
+
+sourceSets.main.java.srcDir "${buildDir}/generate-resources/main/src/main/java"
+
+openApiGenerate {
+    generatorName.set('spring')
+    inputSpec.set("$rootDir/loandeal.yml")
+    ignoreFileOverride.set(".openapi-generator-java-sources.ignore")
+    apiPackage.set('aston.lab.loandealserver.api')
+    modelPackage.set('aston.lab.loandealserver.dto')
+    configOptions.set([
+            library                             : 'spring-boot',
+            openApiNullable                     : 'false',
+            additionalModelTypeAnnotations      : "@lombok.Builder(toBuilder = true)",
+            generatedConstructorWithRequiredArgs: "true",
+            generateConstructorWithAllArgs      : "true",
+            interfaceOnly                       : "true",
+            useTags                             : "true",
+            useSpringBoot3                      : "true",
+            useSpringfox                        : "false",
+    ])
+}
+
+sonarqube {}

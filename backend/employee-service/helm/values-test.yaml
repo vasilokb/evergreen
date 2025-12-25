@@ -1,0 +1,18 @@
+image:
+  tag: test
+
+service:
+  nodePort: 30025
+
+namespace: test
+
+mongo:
+  host: mongodb.test.svc.cluster.local
+  port: "27017"
+  db: employee
+  user: admin
+  password: verystrongpassword
+postgres:
+  db: employee_db
+  user: employee_user
+  password: secure_password123

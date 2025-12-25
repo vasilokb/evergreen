@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-login_attempt-auth_source-relation
+      author: Tatarinov Anton
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: auth_source_id
+            baseTableName: login_attempt
+            referencedColumnNames: id
+            referencedTableName: auth_source
+            constraintName: fk_login_attempt_auth_source_id

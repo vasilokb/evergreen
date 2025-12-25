@@ -1,0 +1,82 @@
+include:
+  - project: "Laboratory/Evergreen/DevOpsRepo"
+    ref: main
+    file:
+      - "Templates/testcontainers-template.yml"
+      - "Templates/tests-jacoco-template.yml"
+      - "Templates/tests-sonar-template.yml"
+      - "Templates/kaniko-build-template.yml"
+      - "Templates/docs-pipeline.yml"
+
+stages:
+  - test
+  - build
+  - deploy
+  - docs-build
+  - docs-generate
+  - docs-deploy
+
+# Тесты микросервиса
+test-testcontainers:
+  extends: .test-testcontainers
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - docs/**/*
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: always
+
+Tests:
+  stage: test
+  extends: .test-jacoco
+  needs:
+    - job: test-testcontainers
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - docs/**/*
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: always
+
+Tests:sonarqube:
+  stage: test
+  extends: .test-sonar
+  needs:
+    - job: Tests
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - docs/**/*
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: always
+
+
+# Документация: Сборка
+build_docs:
+  extends: .build-docs
+  stage: docs-build
+  needs: []
+
+# Документация: Генерация дочернего пайплайна
+generate_deploy_jobs:
+  extends: .generate-deploy-jobs
+  stage: docs-generate
+  needs:
+    - job: build_docs
+
+# Документация: Публикация на GitLab Pages
+pages:
+  extends: .pages
+  stage: docs-deploy
+  needs:
+    - job: build_docs
+
+# Документация: Запуск дочернего пайплайна
+trigger_deploy:
+  extends: .trigger-deploy
+  stage: docs-deploy
+  needs:
+    - job: generate_deploy_jobs

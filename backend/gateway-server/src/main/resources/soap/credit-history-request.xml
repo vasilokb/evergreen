@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+               xmlns:tns="http://evergreen.ru/bki">
+    <soap:Header/>
+    <soap:Body>
+        <tns:GetCreditHistory>({body})</tns:GetCreditHistory>
+    </soap:Body>
+</soap:Envelope>

@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1.0-create-table-payment-order
+      author: Aleksey Ivin
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: payment_order
+      changes:
+        - createTable:
+            tableName: payment_order
+            remarks: Таблица содержит информацию о платежном ордере
+            columns:
+              - column:
+                  name: payment_order_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_payment_order
+                    nullable: false
+                  remarks: Уникальный идентификатор клиента
+              - column:
+                  name: order_number
+                  type: varchar(20)
+                  remarks: Номер платежного ордера
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: date_order
+                  type: timestamptz
+                  remarks: Дата создания платежного ордера
+                  constraints:
+                    nullable: false

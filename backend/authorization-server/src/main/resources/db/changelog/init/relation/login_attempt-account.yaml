@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-login_attempt-account-relation
+      author: Dmitry Pavlukov
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: account_id
+            baseTableName: login_attempt
+            referencedColumnNames: id
+            referencedTableName: account
+            constraintName: fk_login_attempt_account_id
+            onDelete: CASCADE
+            onUpdate: RESTRICT

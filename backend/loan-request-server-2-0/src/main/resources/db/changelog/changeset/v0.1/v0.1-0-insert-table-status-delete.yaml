@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-insert-table-status-delete
+      author: Alexandra Rodionova
+      changes:
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: id
+                  value: 10
+              - column:
+                  name: name
+                  value: DELETED
+              - column:
+                  name: description
+                  value: Удалено

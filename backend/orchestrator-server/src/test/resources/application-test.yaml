@@ -1,0 +1,26 @@
+spring:
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    user: test
+    password: test
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          loanrequest-server:
+            url:
+              ${FEIGN_LOAN_REQUEST_URL:http://localhost:8070}
+          client-server:
+            url:
+              ${FEIGN_CLIENT_SERVER_URL:http://localhost:8071}
+          limit-server:
+            url:
+              ${FEIGN_CLIENT_SERVER_URL:http://localhost:8072}

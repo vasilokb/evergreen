@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "scoring-server-py"
+version = "0.1.0"
+description = "MS Scoring сервис для расчета скор-рейтинга"
+authors = ["roman <linsen00777@gmail.com>"]
+readme = "README.md"
+packages = [{include = "app"}]
+
+[tool.poetry.dependencies]
+python = ">=3.12, <4.0"
+fastapi = "^0.116.1"
+sqlalchemy = "^2.0.43"
+asyncpg = "^0.30.0"
+alembic = "^1.16.5"
+pytest = "^8.4.2"
+ruff = "^0.13.0"
+pre-commit = "^4.3.0"
+loguru = "^0.7.3"
+pydantic-settings = "^2.10.1"
+psycopg = {extras = ["binary"], version = "^3.2.10"}
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

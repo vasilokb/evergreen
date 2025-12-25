@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+        name="CreditHistoryService"
+        targetNamespace="http://evergreen.ru/bki/BKIHistory"
+        xmlns="http://schemas.xmlsoap.org/wsdl/"
+        xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:tns="http://evergreen.ru/bki/BKIHistory"
+        xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+
+    <types>
+        <xs:schema
+                targetNamespace="http://evergreen.ru/bki/BKIHistory"
+                elementFormDefault="qualified">
+            <xs:import namespace="http://evergreen.ru/bki/BKIHistory" schemaLocation="HistoryRequestsInBKI-12-5.xsd"/>
+        </xs:schema>
+    </types>
+
+    <message name="BKIHistoryRequest">
+        <part name="parameters" element="tns:BKIHistory"/>
+    </message>
+    <message name="BKIHistoryResponse">
+        <part name="parameters" element="tns:BKIHistoryResponse"/>
+    </message>
+    <message name="BKIHistoryFault">
+        <part name="fault" element="tns:BKIHistoryFault"/>
+    </message>
+
+    <portType name="BKIHistoryPortType">
+        <operation name="BKIHistory">
+            <input message="tns:BKIHistoryRequest"/>
+            <output message="tns:BKIHistoryResponse"/>
+            <fault name="fault" message="tns:BKIHistoryFault"/>
+        </operation>
+    </portType>
+
+    <binding name="BKIHistorySoapBinding" type="tns:BKIHistoryPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="BKIHistory">
+            <soap:operation
+                    soapAction="http://evergreen.ru/bki/BKIHistory"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+            <fault name="fault">
+                <soap:fault name="fault" use="literal"/>
+            </fault>
+        </operation>
+    </binding>
+
+    <service name="BKIHistoryService">
+        <port name="BKIHistoryPort" binding="tns:BKIHistorySoapBinding">
+            <soap:address location="http://www.evergreen.ru/bki/BKIHistory.asmx"/>
+        </port>
+    </service>
+</definitions>

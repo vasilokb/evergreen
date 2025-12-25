@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_idempotency_log_constraints
+      author: Pyshkov Konstantin
+      changes:
+        - addForeignKeyConstraint:
+            baseTableSchemaName: public
+            baseTableName: idempotency_log
+            baseColumnNames: order_id
+            referencedTableSchemaName: public
+            referencedTableName: payment_order
+            referencedColumnNames: id
+            constraintName: fk_idempotency_log_order_id
+            deferrable: false
+            initiallyDeferred: false
+            onDelete: RESTRICT
+            onUpdate: RESTRICT
+            validate: true
+
+        - sql:
+            sql: >
+              ALTER TABLE idempotency_log
+              ADD CONSTRAINT chk_idempotency_log_status_values
+              CHECK (status IN ('SUCCESS', 'FAILED', 'IN_PROGRESS'))
+
+        - sql:
+            sql: >
+              ALTER TABLE idempotency_log
+              ADD CONSTRAINT chk_idempotency_log_phase_values
+              CHECK (phase IN ('VALIDATION', 'ORDER_SAVE', 'TRANSACTION', 'COMMIT', 'ERROR'))

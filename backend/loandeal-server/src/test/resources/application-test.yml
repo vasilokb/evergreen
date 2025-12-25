@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    username: test
+    password: test
+
+  jpa:
+    hibernate:
+       ddl-auto: validate
+    show-sql: true
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/test-master.yaml
+    user: test
+    password: test
+
+  kafka:
+    producer:
+      bootstrap-servers: localhost:9092
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          orchestrator-server:
+            url: http://localhost:8070
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+

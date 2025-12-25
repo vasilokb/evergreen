@@ -1,0 +1,711 @@
+components:
+  schemas:
+
+    LoanDealResponseDto: #EP 6.1 Создание сделки (response)
+      type: object
+      properties:
+        dealId:
+          type: string
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        message:
+          type: string
+          example: "Данные по сделке успешно сохранены"
+
+    GetLoanDealsByInnClientRequestDto: #EP 6.4 Получение информации о сделках клиента
+      title: Get Loan Deals By innClient
+      description: ИНН клиента, для получения информации о его сделках
+      type: object
+      properties:
+        innClient: #deal_request.inn_client
+          title: inn Client
+          description: ИНН клиента
+          type: string
+          pattern: '^([0-9]{10}|[0-9]{12})$'
+          example: '1234567890'
+      required:
+        - "innClient"
+
+    GetLoanDealResponseDto: #EP 6.4 Получение информации о сделках клиента
+      title: Loan Deal Response Dto
+      description: Информация о сделке
+      type: object
+      properties:
+        dealId:
+          title: Deal Id
+          description: Уникальный идентификатор кредитной сделки
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        creditNumber: #loan_deal.credit_number
+          title: Credit Number
+          description: Идентификатор кредитного договора
+          type: string
+          example: 'EVG-0101-0001-001'
+        nameClient: #deal_request.name_client
+          title: Client Name
+          description: Сокращенное имя клиента
+          type: string
+          example: 'ООО ИТехнологии'
+        innClient: #deal_request.inn_client
+          title: Client inn
+          description: ИНН клиента
+          type: string
+          example: '1234567890'
+        approvedAmount: #deal_limit.approved_amount
+          title: Approved Amount
+          description: Одобренная сумма лимита
+          type: number
+          example: 3500000.00
+        takenAmount: #deal_request.taken_amount
+          title: Taken Amount
+          description: Запрашиваемая сумма по траншу
+          type: number
+          example: 1500000.00
+        approvedRate: #deal_limit.approved_rate
+          title: Approved Rate
+          description: Одобренная процентная ставка
+          type: number
+          example: 13.00
+        termTranche: #loan_deal.term_tranche
+          title: Term Tranche
+          description: Срок транша на кредит
+          type: integer
+          example: 12
+        createDate: #loan_deal.create_date
+          title: Create Date
+          description: Дата и время создания сделки
+          type: string
+          format: date-time
+          example: '2025-11-19 10:23:54'
+        remainingAmount: #deal_limit.remaining_amount
+          title: Remaining Amount
+          description: Остаток по лимиту
+          type: number
+          example: 2000000.00
+        status: #loan_deal.status
+          title: Repay Tranche
+          description: Статус договора
+          type: string
+          enum:
+            - UNDER_APPROVAL
+            - REJECTED_BY_CLIENT
+            - ISSUED
+            - REJECTED_BY_BANK
+            - CLOSED
+            - ERROR
+            - PAYMENT_FAILURE_DUE_TO_CLIENT
+            - PAYMENT_FAILURE_DUE_TO_BANK
+        agreement: #loan_deal.agreement
+          title: Agreement
+          description: |
+            Необходимость дополнительного согласования сделки
+            **True** (Указывается *Agreement Status*)
+            **False** (Не требуется)
+          type: boolean
+        agreementStatus: #loan_deal.agreement_status
+          title: Agreement Status
+          description: Результат согласования второй руки
+          type: string
+          enum:
+            - AGREED
+            - APPROVAL_PROCESS
+            - NOT_AGREED
+
+    GetLoanDealsResponseDto: #EP 6.7 Реестр кредитных сделок и использование фильтрации
+      title: Loan Deal Response Dto
+      description: |
+        Информация о сделках. <br>
+        Количество записей, с учетом параметров фильтрации. <br>
+        Параметры постраничного отображения.
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/GetLoanDealResponseDto'
+        totalItems:
+          type: integer
+          description: Общее количество записей
+          example: 125
+        totalPages:
+          type: integer
+          description: Общее количество страниц
+          example: 7
+        page:
+          type: integer
+          description: Номер страницы
+          example: 1
+        pageSize:
+          type: integer
+          description: Количество записей на странице (20/40/60)
+          example: 20
+        message:
+          type: string
+          description: Сообщение об отсутствии данных по заданным критериям фильтрации
+          example: "Нет кредитных сделок по заданным критериям"
+
+    LoanDealDto: #EP 6.1 Создание сделки (request)
+      type: object
+      required:
+        - limitId
+        - mainRequestId
+        - subRequestId
+        - takenAmount
+        - approvedTermMonths
+        - comment
+        - nameClient
+        - formOwnership
+        - innClient
+        - ogrnClient
+        - okvedClient
+        - approvedRate
+        - approvedAmount
+        - remainingAmount
+        - termTranche
+        - curAccId
+        - agreement
+      properties:
+        limitId:
+          type: string
+          format: uuid
+          description: Идентификатор записи лимита
+          example: "19f3ee06-96f1-4c9c-993c-3ca3bf0907d5"
+        mainRequestId:
+          type: string
+          description: Уникальный номер главной заявки
+          example: "111000001000"
+        subRequestId:
+          type: string
+          description: Уникальный номер дочерней заявки
+          pattern: '^[0-9]{12}-[0-9]{1,3}$'
+          example: "111000001003-1"
+        takenAmount:
+          type: number
+          format: double
+          description: Запрашиваемая сумма по траншу
+          example: 5000000
+          minimum: 10000.00
+          maximum: 1000000000.00
+        approvedTermMonths:
+          type: integer
+          description: Срок кредита в месяцах
+          example: 36
+          minimum: 12
+          maximum: 120
+        comment:
+          type: string
+          description: Комментарии к заявке
+          example: "Готовность предоставления залогового обеспечения"
+          nullable: true
+          x-field-extra-annotation: "@lombok.Builder.Default"
+        nameClient:
+          type: string
+          description: Сокращенное имя клиента
+          maxLength: 255
+          example: "ООО ИТехнологии"
+        formOwnership:
+          type: string
+          description: Форма собственности
+          maxLength: 128
+          example: "Общество с ограниченной ответственностью"
+        innClient:
+          type: string
+          description: ИНН клиента
+          pattern: '^[0-9]{10}$|^[0-9]{12}$'
+          example: "1234567890"
+        ogrnClient:
+          type: string
+          description: ОГРН клиента
+          pattern: '^[0-9]{13}$|^[0-9]{15}$'
+          example: "1234567890123"
+        okvedClient:
+          type: string
+          description: ОКВЭД
+          example: "62.01"
+        approvedRate:
+          type: number
+          format: double
+          description: Одобренная процентная ставка
+          minimum: 5.00
+          maximum: 18.00
+          example: 15.00
+        approvedAmount:
+          type: number
+          format: double
+          description: Одобренная сумма (лимит) кредита
+          example: 10000000.00
+          minimum: 3000000.00
+          maximum: 100000000.00
+        remainingAmount:
+          type: number
+          format: double
+          description: Остаток по лимиту
+          minimum: 0
+          example: 3000000.00
+        termTranche:
+          type: integer
+          description: Остаток по лимиту
+          minimum: 1
+          maximum: 6
+          example: 2
+        curAccId:
+          type: string
+          description: Номер расчетного счета клиента
+          pattern: '^[0-9]{20}$'
+          example: "40702810700035964668"
+        agreement:
+          type: boolean
+          description: Необходимость дополнительного согласования сделки
+          example: True
+
+    AgreementStatusUpdate: #EP Согласование/одобрение сделки (request)
+      type: object
+      properties:
+        agreementStatus:
+          type: string
+          enum: [ AGREED, NOT_AGREED ]
+          description: Результат согласования сделки
+      required:
+        - agreementStatus
+
+    LoanDealUpdateStatusResponseDto: #EP Согласование/одобрение сделки (response)
+      type: object
+      required:
+        - creditNumber
+        - nameClient
+        - innClient
+        - approvedAmount
+        - takenAmount
+        - approvedRate
+        - termTranche
+        - createDate
+        - remainingAmount
+      properties:
+        creditNumber:
+          type: string
+          description: Идентификатор кредитного договора
+          example: "EVG-0101-0001-001"
+        nameClient:
+          type: string
+          description: Сокращенное имя клиента
+          example: "ООО ИТехнологии"
+        innClient:
+          type: string
+          description: ИНН клиента
+          example: "1234567890"
+        approvedAmount:
+          type: number
+          description: Одобренная сумма лимита
+          example: 10000000.00
+        takenAmount:
+          type: number
+          description: Запрашиваемая сумма
+          example: 5000000
+        approvedRate:
+          type: number
+          description: Одобренная процентная ставка
+          example: 13.00
+        termTranche:
+          type: integer
+          description: Срок транша
+          example: 2
+        createDate:
+          type: string
+          format: date-time
+          example: "2025-10-19 12:34:56"
+        remainingAmount:
+          type: number
+          description: Остаток по лимиту
+          example: "5000000.00"
+        agreementStatus:
+          type: string
+          description: Результат согласования сделки
+        message:
+          type: string
+          description: Сообщение о результате выполнения операции
+          example: "Операция успешно завершена"
+
+    ChangeLoanDealRequestDto: #EP 6.2 Изменение параметров сделки (request)
+      description: Входные параметры сделки
+      type: object
+      properties:
+        approvedRate:
+          type: number
+          minimum: 5
+          maximum: 18
+          description: Одобренная процентная ставка
+          example: 21
+        termTranche:
+          type: integer
+          minimum: 12
+          maximum: 120
+          description: Срок транша на кредит
+          example: 24
+        curAccId:
+          type: string
+          pattern: '^\d{20}$'
+          description: Номер расчетного счета
+          example: 40702810700035964668
+        comment:
+          type: string
+          description: Комментарии по сделке
+          example: Отказано по причине банкротства клиента
+        agreement:
+          type: boolean
+          description: Необходимость дополнительного согласования сделки
+          example: False
+      required:
+        - approvedRate
+        - termTranche
+        - curAccId
+
+    ChangeLoanDealResponseDto: #EP 6.2 Изменение параметров сделки (response)
+      description: Выходные параметры сделки
+      type: object
+      properties:
+        message:
+          description: Информационное сообщение
+          type: string
+          example: Данные по сделке успешно изменены
+
+
+    PayOrderResponseDto:
+      type: object
+      properties:
+        bankName:
+          type: string
+          description: Сокращенное наименование банка
+          example: "ПАО EverGreen"
+        bik:
+          type: string
+          description: БИК
+          example: "044525225"
+        kpp:
+          type: string
+          description: КПП
+          example: "773601001"
+        purpose:
+          type: string
+          description: Цель финансирования
+          example: "Пополнение оборотных средств"
+        takenAmount:
+          type: number
+          format: double
+          description: Запрашиваемая сумма по траншу
+          example: 10000000.11
+        curAccId:
+          type: string
+          description: Номер расчетного счета клиента
+          example: "40702810700035964668"
+        nameClient:
+          type: string
+          description: Сокращенное имя клиента
+          example: "ООО 'ИТехнологии'"
+        innClient:
+          type: string
+          description: ИНН клиента
+          example: "9284664820"
+        ogrnClient:
+          type: string
+          description: ОГРН клиента
+          example: "1934267090143"
+        formOwnership:
+          type: string
+          description: Форма собственности
+          example: "Общество с ограниченной ответственностью"
+        okvedClient:
+          type: string
+          description: ОКВЭД
+          example: "62.01"
+
+    SendDealForApprovalRequestDto: #EP 6.5.1 Отправка на согласование сделки на этапе выдачи (request)
+      type: object
+      required:
+        - dealId
+      properties:
+        dealId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор кредитной сделки
+          example: "412e8401-e29b-41d4-a716-347645440001"
+
+    SendDealForApprovalResponseDto: #EP 6.5.1 Отправка на согласование сделки на этапе выдачи (response)
+      type: object
+      required:
+        - message
+        - dealId
+        - agreementStatus
+      properties:
+        message:
+          type: string
+          description: Сообщение кода ответа
+          example: "Договор отправлен на согласование"
+        dealId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор кредитной сделки
+          example: "412e8401-e29b-41d4-a716-347645440001"
+        agreementStatus:
+          type: string
+          enum: [ AGREED, APPROVAL_PROCESS, NOT_AGREED ]
+          description: Статус согласования сделки
+          example: "APPROVAL_PROCESS"
+
+    ChangeLoanDealStatusRequestDto: #EP 6.3 Изменение статуса договора (request)
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - UNDER_APPROVAL
+            - REJECTED_BY_CLIENT
+            - ISSUED
+            - REJECTED_BY_BANK
+            - CLOSED
+            - ERROR
+            - PAYMENT_FAILURE_DUE_TO_CLIENT
+            - PAYMENT_FAILURE_DUE_TO_BANK
+          description: Статус договора
+          example: "UNDER_APPROVAL"
+
+    ChangeLoanDealStatusResponseDto: #EP 6.3 Изменение статуса договора (response)
+      type: object
+      required:
+        - status
+        - message
+      properties:
+        status:
+          type: string
+          enum:
+            - UNDER_APPROVAL
+            - REJECTED_BY_CLIENT
+            - ISSUED
+            - REJECTED_BY_BANK
+            - CLOSED
+            - ERROR
+            - PAYMENT_FAILURE_DUE_TO_CLIENT
+            - PAYMENT_FAILURE_DUE_TO_BANK
+          description: Статус договора
+          example: "UNDER_APPROVAL"
+        message:
+          type: string
+          description: Сообщение кода ответа
+          example: "Статус договора успешно изменен"
+
+    LoanDealAutofillResponseDto:
+      title: Loan Deal Autofill Response
+      description: Данные о сделке для автозаполнения
+      type: object
+      properties:
+        nameClient:
+          type: string
+          example: "ООО 'ИТехнологии'"
+        innClient:
+          type: string
+          example: "1234567890"
+        ogrnClient:
+          type: string
+          example: "1234567890123"
+        formOwnership:
+          type: string
+          example: "Общество с ограниченной ответственностью"
+        okvedClient:
+          type: string
+          example: "62.01"
+        approvedAmount:
+          type: number
+          example: 10000000
+        remainingAmount:
+          type: number
+          example: 5000000
+        takenAmount:
+          type: number
+          example: 1000000
+        approvedTermMonths:
+          type: number
+          example: 24
+        approvedRate:
+          type: number
+          example: 21.00
+        termTranche:
+          type: number
+          example: 12
+        curAccId:
+          type: string
+          description: Номер расчетного счета клиента
+          example: "40702810700035964668"
+        comment:
+          type: string
+          required: false
+          example: "Комментарии по сделке"
+        agreement:
+          type: boolean
+          example: false
+
+    GetInfoLoanDealResponseDto:
+      type: object
+      required:
+        - creditNumber
+        - nameClient
+        - innClient
+        - approvedAmount
+        - takenAmount
+        - approvedRate
+        - termTranche
+        - ogrnClient
+        - okvedClient
+        - approvedTermMonths
+        - formOwnership
+        - curAccId
+      properties:
+        creditNumber:
+          type: string
+          description: Идентификатор кредитного договора
+          example: "EVG-0101-0001-001"
+        nameClient:
+          type: string
+          description: Сокращенное имя клиента
+          example: "ООО ИТехнологии"
+        innClient:
+          type: string
+          description: ИНН клиента
+          example: "1234567890"
+        approvedAmount:
+          type: number
+          description: Одобренная сумма лимита
+          example: 3500000.00
+        takenAmount:
+          type: number
+          description: Запрашиваемая сумма
+          example: 2000000.00
+        approvedRate:
+          type: number
+          description: Одобренная процентная ставка
+          example: 14.00
+        termTranche:
+          type: integer
+          description: Срок транша
+          example: 12
+        ogrnClient:
+          type: string
+          description: ОГРН клиента
+          example: "1031626808663"
+        okvedClient:
+          type: string
+          example: "62.01"
+        approvedTermMonths:
+          type: integer
+          description: Одобренный срок кредита в месяцах
+          example: 24
+        formOwnership:
+          type: string
+          description: "OOO ('Общество с ограниченной ответственностью')"
+          example: "Общество с ограниченной ответственностью"
+        curAccId:
+          type: string
+          description: Номер расчетного счета клиента
+          example: "40702810700035964668"
+        comment:
+          type: string
+          required: false
+          example: "Комментарии по сделке"
+        message:
+          type: string
+          description: Сообщение о результате выполнения операции
+          example: "Операция успешно завершена"
+
+    CheckDealsExistenceResponseDto:
+      type: object
+      required:
+        - hasActiveDeal
+      properties:
+        hasActiveDeal:
+          type: boolean
+          description: Флаг наличия активной сделки по счету
+          example: "false"
+
+    GetUploadedDealDocumentResponceDto:
+      type: object
+      properties:
+        dealId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор сделки
+          example: "412e8401-e29b-41d4-a716-347645440001"
+        documentId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор документа
+          example: "d290f1ee-6c54-4b01-90e6-d701748f0851"
+        documentUrl:
+          type: string
+          description: Прямая ссылка на документ в хранилище
+          example: "https://loandeal-service.local/documents/550e8400/document.pdf"
+        message:
+          type: string
+          description: Сообщение о результате выполнения запроса
+          example: "Документ успешно найден"
+
+    GetLoanDealInfoResponseDto: #EP 6.8.1 Получение данных по сделке
+      title: Get Loan Deal Info Response Dto
+      description: Данные по сделке конкретного клиента для EP 6.8
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            type: string
+          description: Содержимое шаблонов документов
+          example:
+            - "Банк EVERGREEN, именуемый в дальнейшем «Банк»..."
+            - "Содержимое вторго шаблона..."
+            - "Содержимое третьего шаблона..."
+        createDate:
+          type: string
+          format: date-time
+          description: Дата и время создания сделки
+          example: "2025-10-19 12:34:56"
+        creditNumber:
+          type: string
+          description: Идентификатор кредитного договора
+          example: "EVG-0101-0001-001"
+        termTranche:
+          type: integer
+          format: int32
+          description: Срок транша на кредит
+          example: 12
+        limitId:
+          type: string
+          format: uuid
+          description: Индификатор лимита по главной заявке
+          example: "650e8432-e41b-96d4-a716-557788440000"
+        curAccountId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор расчетного счета
+          example: "71f5135e-fb46-415c-b4cf-bbb9be5692d"
+        managerId:
+          type: string
+          format: uuid
+          description: Идентификатор менеджера закрепленного за клиентом
+          example: "550e8400-e29b-41d4-a716-446655440012"
+        subRequestId:
+          type: string
+          description: Уникальный номер дочерней заявки
+          example: "111580011_1"
+        curAccId:
+          type: string
+          description: Номер расчетного счета клиента
+          example: "40702810700035964668"
+      required:
+        - content
+        - createDate
+        - creditNumber
+        - termTranche
+        - limitId
+        - curAccountId
+        - managerId
+        - subRequestId
+        - curAccId

@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_transaction_error_log_table
+      author: Pyshkov Konstantin
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: transaction_error_log
+      changes:
+        - createTable:
+            tableName: transaction_error_log
+            schemaName: public
+            remarks: Лог ошибок при выполнении транзакции
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_transaction_error_log
+                  remarks: Уникальный идентификатор записи
+              - column:
+                  name: transaction_id
+                  type: UUID
+                  remarks: Ссылка на транзакцию, по которой произошла ошибка
+              - column:
+                  name: order_id
+                  type: UUID
+                  remarks: Ссылка на платёжный ордер
+              - column:
+                  name: response_body
+                  type: JSONB
+                  constraints:
+                    nullable: false
+                  remarks: Структурированная информация об ошибке
+              - column:
+                  name: phase
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false #todo уточнить у аналитиков нужен NOT NULL или нет
+                  remarks: Фаза на которой произошла ошибка (INITIATE, PREPARE, COMMIT)
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+                  remarks: Дата и время регистрации ошибки
+

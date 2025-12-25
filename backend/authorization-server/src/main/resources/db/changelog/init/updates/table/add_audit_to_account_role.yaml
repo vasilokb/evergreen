@@ -1,0 +1,42 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-audit-columns-to-account-role
+      author: Marat Murtuzaliev
+      changes:
+        - dropColumn:
+            tableName: role
+            columns:
+              - column:
+                  name: updated_at
+        - addColumn:
+            tableName: account_role
+            columns:
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_by
+                  type: uuid
+                  defaultValue: "'550e8400-e29b-41d4-a716-044665544222'"
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: remove-defaults-and-add-fk-to-account-role
+      author: Marat Murtuzaliev
+      changes:
+        - dropDefaultValue:
+            tableName: account_role
+            columnName: updated_at
+        - dropDefaultValue:
+            tableName: account_role
+            columnName: updated_by
+        - addForeignKeyConstraint:
+            baseTableName: account_role
+            baseColumnNames: updated_by
+            referencedTableName: employee
+            referencedColumnNames: id
+            constraintName: fk_account_role_updated_by

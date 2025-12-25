@@ -1,0 +1,74 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_financial_transaction_table
+      author: Pyshkov Konstantin
+      comment: Create financial transaction table
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: financial_transaction
+      changes:
+        - createTable:
+            tableName: financial_transaction
+            schemaName: public
+            remarks: Информация о финансовой транзакции
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_financial_transaction
+                  remarks: Уникальный идентификатор транзакции
+              - column:
+                  name: order_id
+                  type: UUID
+                  remarks: Ссылка на payment_order
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: "NEW"
+                  constraints:
+                    nullable: false
+                  remarks: Статус выполнения транзакции (NEW, PENDING, COMPLETED, FAILED, ROLLBACK_FAILED, ERROR)
+              - column:
+                  name: debit_account
+                  type: VARCHAR(20)
+                  remarks: Счёт списания (полученный от MS CreditFundService
+              - column:
+                  name: credit_account
+                  type: VARCHAR(20)
+                  remarks: Счёт зачисления (полученный из ордера)
+              - column:
+                  name: amount
+                  type: DECIMAL(15,2)
+                  constraints:
+                    nullable: false
+                  remarks: Сумма транзакции
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+                  remarks: Время создания транзакции
+              - column:
+                  name: completed_at
+                  type: TIMESTAMP
+                  remarks: Время успешного завершения или фиксации ошибки
+              - column:
+                  name: retry_count
+                  type: INTEGER
+                  remarks: Счётчик попыток выполнения транзакции
+              - column:
+                  name: last_retry_at
+                  type: TIMESTAMP
+                  remarks: Время последней попытки выполнить транзакцию
+              - column:
+                  name: retry_interval
+                  type: INTEGER
+                  remarks: Интервал между попытками ретраев (в секундах)
+              - column:
+                  name: max_retry_exceeded
+                  type: BOOLEAN
+                  remarks: Превышен ли лимит попыток повторной обработки

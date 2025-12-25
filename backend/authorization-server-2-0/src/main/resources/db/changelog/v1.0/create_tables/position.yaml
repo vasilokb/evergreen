@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-position-table
+      author: Tatarinov Anton
+      changes:
+        - createTable:
+            tableName: position
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_position_id
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_deleted
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - createIndex:
+            indexName: idx_position_name
+            tableName: position
+            columns:
+              - column:
+                  name: name

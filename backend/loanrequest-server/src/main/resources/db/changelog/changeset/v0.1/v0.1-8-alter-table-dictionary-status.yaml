@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-8-alter-table-status
+      author: Alina Dryzhynskaya
+      preConditions:
+        - onFail: MARK_RAN
+          tableExists:
+            schemaName: public
+            tableName: dictionary_status
+      changes:
+        - renameTable:
+            oldTableName: dictionary_status
+            newTableName: status
+
+        - renameColumn:
+            tableName: status
+            oldColumnName: status_name
+            newColumnName: name
+
+        - renameColumn:
+            tableName: status
+            oldColumnName: status_description
+            newColumnName: description

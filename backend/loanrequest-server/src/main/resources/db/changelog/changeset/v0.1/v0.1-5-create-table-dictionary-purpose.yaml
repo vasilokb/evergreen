@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-5-create-table-dictionary-purpose
+      author: Aleksandra Rodionova
+      preConditions:
+        - onFail: MARK_RAN
+          not:
+            tableExists:
+              schemaName: public
+              tableName: purpose
+      changes:
+        - createTable:
+            tableName: purpose
+            schemaName: public
+            remarks: "Cправочник целей финансирования"
+            columns:
+              - column:
+                  name: id
+                  type: integer
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                  remarks: "Уникальный идентификатор цели финансирования"
+              - column:
+                  name: name
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+                  remarks: "Наименование цели финансирования"
+              - column:
+                  name: description
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+                  remarks: "Описание цели финансирования для отображения пользователю"

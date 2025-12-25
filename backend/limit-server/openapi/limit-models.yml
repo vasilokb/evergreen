@@ -1,0 +1,386 @@
+components:
+  schemas:
+    LoanRequestIdDto: #EP 5.1 расчет лимита, 5.2 расчет срока лимита, 5.7 расчет ставки
+      description: Идентификатор заявки на кредит.
+      type: object
+      properties:
+        loanRequestId:
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      required:
+        - loanRequestId
+
+    LoanRequestIdsDto: #EP 5.4 Получение списка лимитов по списку ID заявок
+      description: Список идентификаторов заявок на кредит (UUID).
+      type: object
+      properties:
+        loanRequestId:
+          type: array
+          items:
+            type: string
+            format: uuid
+            minItems: 1
+          example: [ '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1' ]
+      required:
+        - loanRequestId
+
+    DecisionStatusRequestDto: #EP 5.3 Изменение статуса заявки вручную
+      description: Входные данные о статусе заявки.
+      type: object
+      properties:
+        loanRequestId:
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        decisionStatus:
+          $ref: '#/components/schemas/DecisionStatus'
+      required:
+        - loanRequestId
+        - decisionStatus
+    DecisionStatus: #Класс DecisionStatus определен data/constant/
+      type: string
+      enum: [ APPROVED, REJECTED, PRE_APPROVED ]
+
+    DecisionStatusResponseDto: #EP 5.3 Изменение статуса заявки вручную
+      description: Выходные параметры.
+      type: object
+      properties:
+        decisionStatus:
+          description: Результат рассмотрения заявки
+          type: string
+          example: "APPROVED"
+        message:
+          description: Информационное сообщение
+          type: string
+          example: "Статус лимита успешно изменен"
+
+    LimitInfoResponseDto: #EP 5.4 получение списка лимитов по заявкам
+      title: LimitInfoResponseDto
+      description: Информация о лимите.
+      type: object
+      properties:
+        limitId:
+          title: Limit Id
+          description: Идентификатор информации по лимиту
+          type: string
+          format: uuid
+          example: '19f3ee06-96f1-4c9c-993c-3ca3bf0907d5'
+        loanRequestId:
+          title: Loan Request Id
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        approvedAmount:
+          title: Approved Amount
+          description: Одобренная сумма кредита
+          type: integer
+          format: int32
+          example: 10000000
+        approvedTermMonths:
+          title: Approved Term Months
+          description: Одобренный срок кредита в месяцах
+          type: integer
+          format: smallint
+          example: 24
+        remainingAmount:
+          title: Remaining Amount
+          description: Остаток по лимиту
+          type: integer
+          format: int32
+          example: 5000000
+        approvedRate:
+          title: Approved Rate
+          description: Одобренная процентная ставка
+          type: number
+          format: double
+          minimum: 0
+          example: 13.00
+
+    ApprovedAmountResponseDto: #EP 5.1 расчет одобренного лимита
+      title: Approved Amount
+      description: Информация о лимите (одобренная сумма лимита).
+      type: object
+      properties:
+        approvedAmount:
+          title: Approved Amount
+          description: Одобренная сумма кредита
+          type: integer
+          format: int32
+          readOnly: true
+          example: 10000000
+
+    ApprovedTermMonthsResponseDto: #EP 5.2 расчет срока лимита
+      title: Approved Term Months
+      description: Информация о лимите (одобренный срок кредита в месяцах).
+      type: object
+      properties:
+        approvedTermMonths:
+          title: Approved Term Months
+          description: Одобренный срок кредита в месяцах
+          type: integer
+          format: int32
+          readOnly: true
+          example: 12
+
+    DeletedTermMonthsResponseDto: #EP 1.1.2 отмена срока кредита
+      title: Deleted Term Months
+      description: Сообщение об успешной отмене срока кредита.
+      type: object
+      properties:
+        message:
+          title: Message
+          description: Сообщение об успешной отмене срока кредита.
+          type: string
+          readOnly: true
+          example: "Срок кредита для заявки успешно отменен"
+
+    ApprovedRateResponseDto: #EP 5.7 расчет процентной ставки
+      title: Approved Rate
+      description: Информация о процентной ставке(ID заявки на лимит и процентная ставка).
+      type: object
+      properties:
+        loanRequestId:
+          title: Loan Request Id
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        approvedRate:
+          title: Approved Rate
+          description: Одобренная процентная ставка
+          type: integer
+          format: int32
+          minimum: 0
+          example: 13
+      required:
+        - loanRequestId
+        - approvedRate
+
+    LoanLimitUpdateRemainingAmountRequestDto: #EP 5.9 Расчет остатка по лимиту при создании дочерней заявки  и EP 1.2.2 Компенсирующий сценарий
+      title: Update Remaining Amount
+      type: object
+      properties:
+        loanRequestId:
+          title: Loan Request Id
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        subRequestAmount:
+          title: Sub Request Amount
+          description: Сумма, взятая клиентом в рамках одобренного лимита
+          type: integer
+          format: int32
+          minimum: 1000000
+          maximum: 100000000
+          example: 10000000
+      required:
+        - loanRequestId
+        - subRequestAmount
+
+    LoanLimitRemainingAmountResponseDto: #EP 5.9 Расчет остатка по лимиту при создании дочерней заявки
+      title: Remaining Amount
+      type: object
+      properties:
+        loanRequestId:
+          title: Loan Request Id
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        remainingAmount:
+          title: Remaining Amount
+          description: Остаток по лимиту
+          type: integer
+          format: int32
+          example: 5000000
+      required:
+        - loanRequestId
+        - remainingAmount
+
+    EnrichStatusRequestDto: #Kafka 1.1 Отправка сообщения об одобренном лимите и изменении статуса заявки
+      title: Enrich Status Request Dto
+      description: Информация о заявке и клиенте для отправки в MS Notification через Kafka
+      type: object
+      properties:
+        loanRequestId:
+          type: string
+          format: uuid
+          description: "Идентификатор заявки на кредит (UUID)."
+          example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        nameClient:
+          type: string
+          description: "Сокращенное имя клиента"
+          example: "ООО 'ИТехнологии'"
+        status:
+          type: string
+          pattern: "(?i)approved"
+          description: "Одобренный статус из LoanRequest"
+        mainRequestId:
+          type: integer
+          format: int64
+          description: "Номер основной заявки"
+          example: "111000001000"
+      required:
+        - loanRequestId
+        - nameClient
+        - status
+        - mainRequestId
+
+    LoanRequestApprovedStatusResponseDto: #Kafka 1.1 Отправка сообщения об одобренном лимите
+      title: LoanRequest Approved Status Response Dto
+      description: Информация о заявке
+      type: object
+      properties:
+        loanRequestId:
+          title: Loan Request Id
+          description: "Идентификатор заявки на кредит (UUID)."
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        nameClient:
+          title: Name Client
+          description: Сокращенное имя клиента
+          type: string
+          example: "ООО 'ИТехнологии'"
+        approvedAmount:
+          description: Одобренная сумма кредита
+          type: string
+          format: decimal
+          example: 10000000
+        approvedTermMonths:
+          title: Approved Term Months
+          description: Одобренный срок кредита в месяцах
+          type: integer
+          format: int32
+          minimum: 12
+          maximum: 120
+          multipleOf: 12
+          example: 24
+        status:
+          title: Status
+          description: Статус заявки "Approved"
+          type: string
+          pattern: "(?i)approved"
+        mainRequestId:
+          title: Main Request Id
+          description: Номер основной заявки
+          type: integer
+          format: int64
+          example: 111000001000
+
+    LimitResponseDto:
+      title: Limit Dto
+      description: Полная информация о лимите, включая Id менеджера, статус и остаток.
+      type: object
+      properties:
+        limitId:
+          title: Limit Id
+          description: Идентификатор информации по лимиту кредитной заявки
+          type: string
+          format: uuid
+          example: '19f3ee06-96f1-4c9c-993c-3ca3bf0907d5'
+        loanRequestId:
+          title: Loan Request Id
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        approvedAmount:
+          title: Approved Amount
+          description: Одобренная сумма кредита
+          type: string
+          example: '10000000'
+        approvedTermMonths:
+          title: Approved Term Months
+          description: Одобренный срок кредита в месяцах
+          type: integer
+          format: int32
+          minimum: 12
+          maximum: 120
+          multipleOf: 12
+          example: 24
+        approvedRate:
+          title: Approved Rate
+          description: Одобренная процентная ставка
+          type: integer
+          format: int32
+          minimum: 0
+          example: 13
+        remainingAmount:
+          title: Remaining Amount
+          description: Остаток по лимиту
+          type: string
+          example: '5000000'
+        decisionValidUntil:
+          title: Decision Valid Until
+          description: Дата, до которой действует одобренное решение
+          type: string
+          format: date-time
+          example: '2030-11-19 10:23:54'
+        managerId:
+          title: Manager Id
+          description: Идентификатор менеджера, принявшего решение
+          type: string
+          format: uuid
+          example: '54f3ee04-96f1-4c9c-993c-3ca3bf0907d7'
+        decisionDate:
+          title: Decision Date
+          description: Дата принятия решения по кредиту
+          type: string
+          format: date-time
+          example: '2025-11-19 10:23:54'
+        decisionStatus:
+          description: Результат рассмотрения заявки
+          type: string
+          example: 'APPROVED'
+
+    RateCancellationResponseDto:
+      title: Rate Cancellation Response
+      description: Расчет ставки успешно отменен (сброшен на NULL)
+      type: object
+      properties:
+        message:
+          description: Сообщение о результате операции
+          type: string
+          example: 'Процентная ставка для заявки успешно отменена'
+
+    MessageResponseDto:
+      title: Message Response Dto
+      description: Сообщение ответа
+      type: object
+      properties:
+        message:
+          title: Сообщение ответа
+          type: string
+          example: 'Сумма рассчитанного кредитного лимита успешно удалена'
+
+    LimitSpecificInfoResponseDto:
+      type: object
+      description: DTO для получения конкретной информации о лимите
+      properties:
+        loanRequestId:
+          type: string
+          format: uuid
+          description: Идентификатор заявки на кредит
+          example: "dde36080-a922-4a1d-981c-6a3bb7d7be30"
+        approvedAmount:
+          type: number
+          format: double
+          description: Одобренная сумма кредита
+          example: 10000000.00
+        approvedTermMonths:
+          type: integer
+          format: int32
+          description: Одобренный срок кредита (в месяцах)
+          example: 12
+        approvedRate:
+          type: number
+          format: double
+          description: Одобренная процентная ставка
+          example: 13.00
+

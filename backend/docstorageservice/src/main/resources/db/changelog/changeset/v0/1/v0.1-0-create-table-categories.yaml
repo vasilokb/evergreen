@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-categories
+      author: Rodionova Alexandra
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: categories
+      changes:
+        - createTable:
+            tableName: categories
+            remarks: Таблица иерархических категорий документов
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValue: gen_random_uuid()
+                  remarks: Уникальный идентификатор категории
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Название категории
+              - column:
+                  name: parent_category_id
+                  type: uuid
+                  remarks: Родительская категория
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValue: now()
+                  constraints:
+                    nullable: false
+                  remarks: Дата создания (ISO 8601)
+
+        - sql:
+            sql: ALTER TABLE categories ADD CONSTRAINT chk_categories_no_self_ref
+                CHECK (id <> parent_category_id OR parent_category_id IS NULL);
+            dbms: postgresql
+            remarks: Запрещает категории ссылаться на саму себя
+
+        - addUniqueConstraint:
+            tableName: categories
+            columnNames: name,parent_category_id
+            constraintName: uq_category_name_per_parent
+            remarks: Уникальное ограничение на название категории в пределах родителя
+
+        - addForeignKeyConstraint:
+            baseTableName: categories
+            baseColumnNames: parent_category_id
+            referencedTableName: categories
+            referencedColumnNames: id
+            constraintName: fk_categories_parent
+            onDelete: SET NULL
+            onUpdate: CASCADE
+            validate: true
+            remarks: Рекурсивная ссылка на родительскую категорию

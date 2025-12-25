@@ -1,0 +1,502 @@
+components:
+  responses:
+    NoContent:
+      description: Нет содержимого для ответа на запрос
+  schemas:
+
+    CurrentAccountInfoResponseDto: #EP 9.5 Просмотр информации о расчетном счете
+      title: CurrentAccountInfoResponseDto
+      description: Выходные данные о расчетном счете клиента
+      type: object
+      required:
+        - nameClient
+        - accountNumber
+        - innClient
+        - ogrnClient
+        - typeAccount
+        - codeCurrency
+        - status
+        - balance
+        - openDate
+        - closeDate
+        - serviceFee
+        - commissionRepaymentDate
+      properties:
+        nameClient:
+          $ref: './schemas/client-account.yaml#/components/schemas/NameClient'
+        accountNumber:
+          $ref: './schemas/bank-account.yaml#/components/schemas/AccountNumber'
+        innClient:
+          $ref: './schemas/client-account.yaml#/components/schemas/InnClient'
+        ogrnClient:
+          $ref: './schemas/client-account.yaml#/components/schemas/OgrnClient'
+        typeAccount:
+          $ref: './schemas/bank-account.yaml#/components/schemas/TypeAccount'
+        codeCurrency:
+          $ref: './schemas/currency.yaml#/components/schemas/CodeCurrency'
+        status:
+          $ref: './schemas/bank-account.yaml#/components/schemas/Status'
+        balance:
+          $ref: './schemas/bank-account.yaml#/components/schemas/Balance'
+        openDate:
+          $ref: './schemas/bank-account.yaml#/components/schemas/OpenDate'
+        closeDate:
+          nullable: true
+          allOf:
+            - $ref: './schemas/bank-account.yaml#/components/schemas/CloseDate'
+        serviceFee:
+          $ref: './schemas/bank-account.yaml#/components/schemas/ServiceFeePercent'
+        commissionRepaymentDate:
+          $ref: './schemas/bank-account.yaml#/components/schemas/CommissionRepaymentDate'
+
+    BankAccountsInfoWithFilteringRequestDto: #EP 9.2 Просмотр реестра счетов с использованием фильтрации
+      description: Фильтры для поиска расчетных счетов и параметры пагинации
+      type: object
+      properties:
+        nameClient:
+          $ref: './schemas/client-account.yaml#/components/schemas/NameClient'
+        innClient:
+          $ref: './schemas/client-account.yaml#/components/schemas/InnClient'
+        accountNumber:
+          $ref: './schemas/bank-account.yaml#/components/schemas/AccountNumber'
+        typeAccount:
+          $ref: './schemas/bank-account.yaml#/components/schemas/TypeAccount'
+        status:
+          $ref: './schemas/bank-account.yaml#/components/schemas/Status'
+        openingDateFrom:
+          description: Фильтр даты открытия счета от
+          type: string
+          format: date-time
+          example: "2020-01-01T00:00:00Z"
+        openingDateTo:
+          description: Фильтр даты открытия счета до
+          type: string
+          format: date-time
+          example: "2020-01-01T00:00:00Z"
+        closingDateFrom:
+          description: Фильтр даты закрытия счета от
+          type: string
+          format: date-time
+          example: "2020-01-01T00:00:00Z"
+        closingDateTo:
+          description: Фильтр даты закрытия счета до
+          type: string
+          format: date-time
+          example: "2020-01-01T00:00:00Z"
+        pageNumber:
+          description: Номер страницы
+          type: integer
+          minimum: 1
+          default: 1
+          example: 10
+        sortBy:
+          description: Поле для сортировки
+          type: string
+          example: nameClient
+          default: nameClient
+          enum:
+            - accountNumber
+            - typeAccount
+            - status
+            - openDate
+            - closeDate
+            - innClient
+            - nameClient
+        sortDirection:
+          description: Направление сортировки
+          type: string
+          example: ASC
+          default: ASC
+          enum:
+            - ASC
+            - DESC
+
+    BankAccountsInfoPageResponseDto: #EP 9.2 Просмотр реестра счетов с использованием фильтрации
+      description: Результаты фильтрации
+      type: object
+      properties:
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+        data:
+          description: Список расчетных счетов
+          type: array
+          items:
+            $ref: "#/components/schemas/BankAccountInfo"
+
+    BankAccountInfo: #EP 9.2 Просмотр реестра счетов с использованием фильтрации, EP 9.2.1 Просмотр таблицы Реестра счетов из карточки клиента
+      description: Данные расчетного счета и название клиента
+      type: object
+      properties:
+        accountNumber:
+          $ref: './schemas/bank-account.yaml#/components/schemas/AccountNumber'
+        nameClient:
+          $ref: './schemas/client-account.yaml#/components/schemas/NameClient'
+        typeAccount:
+          $ref: './schemas/bank-account.yaml#/components/schemas/TypeAccount'
+        balance:
+          $ref: './schemas/bank-account.yaml#/components/schemas/Balance'
+        status:
+          $ref: './schemas/bank-account.yaml#/components/schemas/Status'
+        openDate:
+          $ref: './schemas/bank-account.yaml#/components/schemas/OpenDate'
+        closeDate:
+          nullable: true
+          allOf:
+            - $ref: './schemas/bank-account.yaml#/components/schemas/CloseDate'
+        currAccId:
+          $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+
+    Pagination:
+      description: Параметры пагинации
+      type: object
+      properties:
+        currentPage:
+          description: Номер страницы
+          type: integer
+          example: 0
+        pageSize:
+          description: Размер страницы
+          type: integer
+          example: 10
+        totalPages:
+          description: Всего страниц
+          type: integer
+          example: 3
+        totalItems:
+          description: Всего записей
+          type: integer
+          format: int64
+          example: 25
+        itemsOnPage:
+          description: Записей на этой странице
+          type: integer
+          example: 10
+
+    BankAccountsInfoByInnRequestDto: #EP 9.2.1 Просмотр таблицы Реестра счетов из карточки клиента
+      description: ИНН клиента
+      type: object
+      properties:
+        innClient:
+          $ref: './schemas/client-account.yaml#/components/schemas/InnClient'
+      required:
+        - innClient
+
+    BankAccountsInfoResponseDto: #EP 9.2.1 Просмотр таблицы Реестра счетов из карточки клиента
+      title: Clients accounts info
+      description: Информация о счетах клиента
+      type: object
+      properties:
+        data:
+          description: Список счетов клиента
+          type: array
+          items:
+            $ref: '#/components/schemas/BankAccountInfo'
+          readOnly: true
+      required:
+        - data
+
+    ClientAccountInfoResponseDto: #EP 6.8.3 Получение информации по счету клиента
+      title: Client Account Info Response Dto
+      description:  Информация по расчетному счету клиента (UUID клиента, БИК банка, SWIFT-код)
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор клиента
+          example: "71f5135e-fb46-415c-b4cf-bbb9be5692d"
+        bic:
+          type: string
+          description: БИК
+          example: "044525225"
+        swiftCode:
+          type: string
+          description: SWIFT-код
+          example: "EVGRRUMS"
+      required:
+        - clientId
+        - bic
+        - swiftCode
+
+    DeleteAccountClosureReasonResponseDto:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Статус операции
+          example: "OK"
+      required:
+        - message
+
+    CreateBankAccountRequestDto: #EP 9.1 Создание расчетного счета
+      title: CreateBankAccountRequestDto
+      description: Входные данные для создания расчётного счёта
+      type: object
+      required:
+        - clientId
+        - legalStatus
+        - openPurpose
+        - accountCurrency
+        - unitCode
+        - typeAccount
+        - codeCurrency
+        - bankDetailsId
+        - status
+      properties:
+        clientId:
+          description: Уникальный идентификатор клиента, которому создается счет
+          allOf:
+            - $ref: './schemas/client-account.yaml#/components/schemas/ClientId'
+        typeAccount:
+          $ref: './schemas/bank-account.yaml#/components/schemas/TypeAccount'
+        codeCurrency:
+          $ref: './schemas/currency.yaml#/components/schemas/CodeCurrency'
+        bankDetailsId:
+          $ref: './schemas/bank_details.yaml#/components/schemas/BankDetailsId'
+        status:
+          $ref: './schemas/bank-account.yaml#/components/schemas/Status'
+        legalStatus:
+          title: legalStatus
+          description: Юридический Статус
+          type: integer
+          format: smallint
+          example: 407
+        openPurpose:
+          title: openPurpose
+          description: Цель открытия
+          type: integer
+          format: smallint
+          example: 2
+        accountCurrency:
+          title: accountCurrency
+          description: Валюта счёта
+          type: integer
+          format: smallint
+          example: 810
+        unitCode:
+          title: unitCode
+          description: Код подразделения
+          type: integer
+          format: smallint
+          example: 154
+
+    CreateBankAccountResponseDto: #EP 9.1 Создание расчетного счета
+      title: CreateBankAccountResponseDto
+      description: Выходные данные после создания расчётного счёта
+      type: object
+      properties:
+        message:
+          title: message
+          type: string
+          example: "Счёт успешно создан"
+
+    UpdateClosureReasonRequestDto: #EP 9.3.3 Сохранение причины закрытия расчётного счёта
+      required:
+        - closureReasonId
+      properties:
+        closureReasonId:
+          type: integer
+          description: Идентификатор причины закрытия счета
+
+    UpdateClosureReasonResponseDto: #EP 9.3.3 Сохранение причины закрытия расчётного счёта
+      properties:
+        currAccId:
+          type: string
+          format: uuid
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        closureReasonId:
+          type: integer
+
+    CloseBankAccountResponseDto:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "CLOSED"
+        closeDate:
+          type: string
+          format: date-time
+          example: "2009-12-31T21:00:00Z"
+        message:
+          type: string
+          example: Счет успешно закрыт
+        isClosed:
+          type: boolean
+          example: true
+      required:
+        - status
+        - closeDate
+        - message
+        - isClosed
+
+    LockOrUnlockAccountRequestDto: #EP 9.8 Блокировка/Разблокировка расчетного счета.
+      description: Входные данные о расчетном счете и статусе заявки.
+      type: object
+      properties:
+        currAccId:
+          $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+        status:
+          description: Допустимые статусы для блокировки/разблокировки
+          type: string
+          enum: [ ACTIVE, BLOCKED ]
+      required:
+        - curAccId
+        - status
+
+    LockOrUnlockAccountResponseDto: #EP 9.8 Блокировка/Разблокировка расчетного счета.
+      description: Выходные параметры.
+      type: object
+      properties:
+        success:
+          description: Флаг успешного выполнения
+          type: boolean
+          example: true
+        currAccId:
+          $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+        status:
+          $ref: './schemas/bank-account.yaml#/components/schemas/Status'
+        message:
+          description: Информационное сообщение
+          type: string
+          example: "Счет успешно заблокирован"
+
+    ChangeRepaymentDateRequestDto: #EP 9.9 Изменение даты списания комиссии за обслуживание расчетного счета сотрудником банка
+      description: Входные данные.
+      type: object
+      properties:
+        currAccId:
+          $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+        commissionRepaymentDate:
+          $ref: './schemas/bank-account.yaml#/components/schemas/CommissionRepaymentDate'
+      required:
+        - curAccId
+        - commissionRepaymentDate
+
+    ChangeRepaymentDateResponseDto: #EP 9.9 Изменение даты списания комиссии за обслуживание расчетного счета сотрудником банка
+      description: Входные данные .
+      type: object
+      properties:
+        message:
+          description: Сообщение об успешном выполнении
+          type: string
+          example: 'Данные успешно изменены'
+        commissionRepaymentDate:
+          description: Дата списания комиссии за обслуживание расчетного счета
+          type: string
+          format: date-time
+          example: '2023-12-31T23:59:59+03:00'
+      required:
+        - message
+        - commissionRepaymentDate
+
+    CheckTransactionsExistResponseDto: #EP 9.3.4 Проверка наличия транзакций по расчётному счёту
+      description: Результат проверки наличия транзакций по расчетному счету
+      type: object
+      properties:
+        currAccId:
+          $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+        hasTransactions:
+          description: Флаг наличия транзакций по счету
+          type: boolean
+          example: true
+
+    ApproveOrRejectAccountClosingDto: #EP 9.11 Согласование закрытия расчетного счёта
+      description: Результат операции в соотвествие с решением начальника о закрытии расчетного счета (откат к ACTIVE или смена на CLOSED)
+      type: object
+      properties:
+        accountNumber:
+          $ref: './schemas/bank-account.yaml#/components/schemas/AccountNumber'
+        message:
+          type: string
+          example: "Счет успешно закрыт"
+        status:
+          type: string
+          enum: [CLOSED, ACTIVE]
+        closeDate:
+          type: string
+          format: date-type
+          example: "2020-01-01T00:00:00Z"
+          nullable: true
+
+    ApproveOrRejectAccountClosingRequest:
+      description: Ответ по EP 9.11
+      type: object
+      properties:
+        accountNumber:
+          $ref: './schemas/bank-account.yaml#/components/schemas/AccountNumber'
+
+    MainAccountAssignmentRequestDto: #EP 9.4 Определение главного счета
+      description: Входные данные для определения главного счета
+      type: object
+      required:
+        - accountId
+        - mainAccount
+      properties:
+        accountId:
+          description: Уникальный идентификатор расчетного счета
+          type: string
+          format: uuid
+          example: "71f5135e-fb46-415c-b4cf-bbb9be5692da"
+        mainAccount:
+          description: Статус основного счета (должен быть false)
+          type: boolean
+          enum: [false]
+          example: false
+
+    MainAccountAssignmentResponseDto: #EP 9.4 Определение главного счета
+      title: Результат назначения основного счета
+      description: Ответ на запрос установки основного счета
+      type: object
+      required:
+        - message
+        - mainAccount
+      properties:
+        message:
+          type: string
+          description: Уведомление об успешном назначении основного счета
+          example: "Новый счет успешно назначен основным"
+          readOnly: true
+        mainAccount:
+          type: boolean
+          description: Статус основного счета
+          example: true
+      example:
+        message: "Новый счет успешно назначен основным"
+        mainAccount: true
+
+
+    ClientAccountResponseDto:
+      type: object
+      properties:
+        clientId:
+          description: Уникальный идентификатор клиента
+          type: string
+          format: uuid
+          example: 71f5135e-fb46-415c-b4cf-bbb9be5692d2
+        hasActiveAccounts:
+          description: Флаг наличия активных счетов у клиента
+          type: boolean
+          example: true
+        accounts:
+          description: Массив активных счетов
+          type: array
+          items:
+            $ref: "#/components/schemas/ClientAccountInfo"
+      required:
+        - clientId
+        - hasActiveAccounts
+
+    ClientAccountInfo:
+      description: Данные активных счетов
+      type: object
+      properties:
+        currAccId:
+          $ref: './schemas/bank-account.yaml#/components/schemas/CurrAccId'
+        accountNumber:
+          $ref: './schemas/bank-account.yaml#/components/schemas/AccountNumber'
+        typeAccount:
+          $ref: './schemas/bank-account.yaml#/components/schemas/TypeAccount'
+        balance:
+          $ref: './schemas/bank-account.yaml#/components/schemas/Balance'
+        openDate:
+          $ref: './schemas/bank-account.yaml#/components/schemas/OpenDate'

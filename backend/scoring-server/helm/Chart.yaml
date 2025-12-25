@@ -1,0 +1,5 @@
+apiVersion: v2
+name: scoring-server
+description: A Helm chart for Scoring Server
+version: 0.1.0
+appVersion: "0.0.1-SNAPSHOT"

@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-9-create-table-request-status-saga-recovery
+      author: Alina Dryzhynskaya
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: request_status_saga_recovery
+      changes:
+        - createTable:
+            tableName: request_status_saga_recovery
+            remarks: Сервисная таблица для временного хранения предыдущего статуса заявки на время выполнения Saga-транзакции по его изменению
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKeyName: pk_request_status_saga_recovery_id
+                    primaryKey: true
+                  remarks: Уникальный ID записи в истории
+              - column:
+                  name: saga_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Идентификатор Saga-операции
+              - column:
+                  name: request_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Ссылка на заявку, у которой меняется статус
+              - column:
+                  name: previous_status_id
+                  type: integer
+                  constraints:
+                    nullable: false
+                  remarks: ID статуса, который был до начала операции
+        - addForeignKeyConstraint:
+            baseTableName: request_status_saga_recovery
+            baseColumnNames: request_id
+            referencedTableName: loan_request
+            referencedColumnNames: request_id
+            constraintName: fk_request_status_saga_recovery_request_id
+            onUpdate: CASCADE
+            onDelete: RESTRICT
+            remarks: Внешний ключ к таблице loan_request
+        - addForeignKeyConstraint:
+            baseTableName: request_status_saga_recovery
+            baseColumnNames: previous_status_id
+            referencedTableName: status
+            referencedColumnNames: id
+            constraintName: fk_request_status_saga_recovery_status_id
+            onUpdate: CASCADE
+            onDelete: RESTRICT
+            remarks: Внешний ключ к таблице status
+        - addUniqueConstraint:
+            tableName: request_status_saga_recovery
+            columnNames: saga_id, request_id
+            constraintName: uc_saga_request
+            remarks: Уникальность связки saga_id и request_id

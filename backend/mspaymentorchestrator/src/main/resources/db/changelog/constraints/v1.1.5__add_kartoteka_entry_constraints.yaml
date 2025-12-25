@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_kartoteka_entry_constraints
+      author: Pyshkov Konstantin
+      changes:
+        - addForeignKeyConstraint:
+            baseTableSchemaName: public
+            baseTableName: kartoteka_entry
+            baseColumnNames: order_id
+            referencedTableSchemaName: public
+            referencedTableName: payment_order
+            referencedColumnNames: id
+            constraintName: fk_kartoteka_entry_order_id
+            deferrable: false
+            initiallyDeferred: false
+            onDelete: RESTRICT
+            onUpdate: RESTRICT
+            validate: true
+
+        - sql:
+            sql: >
+              ALTER TABLE kartoteka_entry
+              ADD CONSTRAINT chk_kartoteka_entry_reason_values
+              CHECK (reason IN ('VALIDATION_FAILED', 'TECHNICAL_ERROR', 'COMMIT_FAILURE'))

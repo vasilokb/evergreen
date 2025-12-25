@@ -1,0 +1,42 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-status
+      author: Alex Grigorev
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: status
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_status
+                  name: id
+                  type: INT
+              - column:
+                  constraints:
+                    nullable: false
+                  name: name
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: description
+                  type: VARCHAR(255)
+            tableName: status
+        - addUniqueConstraint:
+            columnNames: name
+            constraintName: uc_status_name
+            tableName: status
+        - addForeignKeyConstraint:
+            baseColumnNames: status_id
+            baseTableName: loan_request
+            constraintName: FK_LOAN_REQUEST_ON_STATUS
+            referencedColumnNames: id
+            referencedTableName: status

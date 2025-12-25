@@ -1,0 +1,143 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.2'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.sonarqube' version '4.0.0.2929'
+    id 'jacoco'
+    id 'org.openapi.generator' version '7.11.0'
+}
+
+group = 'aston.lab'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    set('springCloudVersion', "2024.0.0")
+}
+
+dependencies {
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    implementation 'org.springframework.cloud:spring-cloud-starter-kubernetes-client'
+    implementation 'org.springframework.cloud:spring-cloud-kubernetes-client-loadbalancer'
+
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    implementation "io.github.openfeign:feign-hc5"
+
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.kafka:spring-kafka'
+
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
+
+    implementation 'org.liquibase:liquibase-core'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+
+    implementation 'com.opencsv:opencsv:5.7.0'
+    implementation 'io.micrometer:micrometer-core'
+    runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
+    testImplementation 'org.testcontainers:kafka'
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+springBoot { buildInfo {} }  // Включаем генерацию build-info.properties для actuator
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
+}
+
+tasks.withType(Test).configureEach  {
+    useJUnitPlatform()  // Указываем использование JUnit для выполнения тестов
+    finalizedBy jacocoTestReport  // ✅ Jacoco запускается ПОСЛЕ тестов, но не триггерит их
+}
+
+tasks.jacocoTestReport {
+    dependsOn test
+    reports {
+        csv.required = false  // Не генерируем CSV отчёт
+        xml.required = true    // Генерируем XML отчёт
+        html.required = true   // Генерируем HTML отчёт
+    }
+    afterEvaluate {     // Исключение классов из покрытия
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, excludes: [
+                    "**/config/**",
+                    "**/model/**",
+                    "**/api/**",
+                    "**/dto/**"
+            ])
+        }))
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn(tasks.openApiGenerate) //Компиляция после open-api генерации
+}
+
+sourceSets.main.java.srcDir layout.buildDirectory.dir("generate-resources/main/src/main/java")
+
+openApiGenerate {
+    generatorName.set('spring')
+    inputSpec.set("$rootDir/openapi/docstorage-api.yml")
+    apiPackage.set('aston.lab.docstorage.api')
+    validateSpec.set(false)
+    modelPackage.set('aston.lab.docstorage.dto')
+    //Сопоставляем DecisionStatus в сгенерированных классах и в пакете data.constant:
+    typeMappings.put("DecisionStatus", "aston.lab.docstorage.data.constant.DecisionStatus")
+    importMappings.put("DecisionStatus", "aston.lab.docstorage.data.constant.DecisionStatus")
+    configOptions.set([
+            library                             : 'spring-boot',
+            openApiNullable                     : 'false',
+            additionalModelTypeAnnotations      : "@lombok.Builder(toBuilder = true)",
+            generatedConstructorWithRequiredArgs: "true",
+            generateConstructorWithAllArgs      : "true",
+            interfaceOnly                       : "true",
+            useTags                             : "true",
+            useSpringBoot3                      : "true",
+            useSpringfox                        : "false",
+    ])
+}
+
+sonarqube {
+    properties {
+        // Настройки покрытия (JaCoCo)
+        property "sonar.coverage.jacoco.xmlReportPaths", "build/reports/jacoco/test/jacocoTestReport.xml"
+        property "sonar.java.coveragePlugin", "jacoco"
+        // Исключение тестов из анализа
+        property "sonar.test.exclusions", "**/*Test.java, **/*IT.java"
+    }
+}

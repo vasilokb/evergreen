@@ -1,0 +1,131 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-documents
+      author: Rodionova Alexandra
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: documents
+      changes:
+        - createTable:
+            tableName: documents
+            remarks: Таблица для хранения документов с поддержкой мягкого удаления
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValue: gen_random_uuid()
+                  remarks: Уникальный ID документа
+              - column:
+                  name: category_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Ссылка на категорию документа
+              - column:
+                  name: document_type_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Тип документа
+              - column:
+                  name: document_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Название документа
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  defaultValue: now()
+                  constraints:
+                    nullable: false
+                  remarks: Дата создания
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  remarks: Последнее изменение
+              - column:
+                  name: deleted_at
+                  type: timestamp with time zone
+                  remarks: Дата мягкого удаления
+              - column:
+                  name: status_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Статус документа
+              - column:
+                  name: created_by
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Автор создания (ID пользователя)
+              - column:
+                  name: updated_by
+                  type: uuid
+                  remarks: Автор изменения (ID пользователя)
+
+        - addUniqueConstraint:
+            tableName: documents
+            columnNames: document_name,category_id
+            constraintName: uq_documents_name_category
+
+        - addForeignKeyConstraint:
+            baseTableName: documents
+            baseColumnNames: category_id
+            referencedTableName: categories
+            referencedColumnNames: id
+            onDelete: RESTRICT
+            onUpdate: CASCADE
+            constraintName: fk_documents_category
+            validate: true
+
+        - addForeignKeyConstraint:
+            baseTableName: documents
+            baseColumnNames: document_type_id
+            referencedTableName: document_types
+            referencedColumnNames: id
+            onDelete: RESTRICT
+            onUpdate: CASCADE
+            constraintName: fk_documents_type
+            validate: true
+
+        - addForeignKeyConstraint:
+            baseTableName: documents
+            baseColumnNames: status_id
+            referencedTableName: document_statuses
+            referencedColumnNames: id
+            onDelete: RESTRICT
+            onUpdate: CASCADE
+            constraintName: fk_documents_status
+            validate: true
+
+        - createIndex:
+            tableName: documents
+            indexName: idx_documents_category
+            columns:
+              - column: { name: category_id }
+
+        - createIndex:
+            tableName: documents
+            indexName: idx_documents_type
+            columns:
+              - column: { name: document_type_id }
+
+        - createIndex:
+            tableName: documents
+            indexName: idx_documents_status
+            columns:
+              - column: { name: status_id }
+
+        - createIndex:
+            tableName: documents
+            indexName: idx_documents_name
+            columns:
+              - column: { name: document_name }

@@ -1,0 +1,12 @@
+openapi: 3.0.1
+info:
+  title: Payment Orchestrator Server API
+  description: Payment Orchestrator Server
+  version: '1.0'
+servers:
+  - url: http://paymentorchestrator-server.dev.svc.cluster.local:8080 #todo Уточнить/поправить
+    description: Внутренний сервис в Kubernetes (dev namespace)
+  - url: http://172.17.1.60:30006 #todo Уточнить/поправить
+    description: Внешний доступ через NodePort (для тестирования)
+
+paths: {}

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: limit-server
+description: A Helm chart for Limit Server
+version: 0.1.0
+appVersion: "0.0.1-SNAPSHOT"

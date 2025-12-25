@@ -1,0 +1,23 @@
+app: client-server-py
+imagePullSecret: yandex
+
+secretName: client-server-py-postgres-secret
+configMapName: client-server-py-postgres-config
+
+service:
+  type: NodePort
+  port: 8000
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "600Mi"
+  limits:
+    cpu: "500m"
+    memory: "1Gi"
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/client-server-py/client-server-py
+  imagePullPolicy: Always
+
+containerPort: 8000

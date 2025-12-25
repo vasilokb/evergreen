@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/loan_request_service_db
+    username: postgres
+    password: postgres
+
+  kafka:
+    bootstrap-servers: localhost:9092, localhost:9094

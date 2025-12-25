@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_kartoteka_entry_table
+      author: Pyshkov Konstantin
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: kartoteka_entry
+      changes:
+        - createTable:
+            tableName: kartoteka_entry
+            schemaName: public
+            remarks: Хранит ордера, которые по какой либо причине не удалось провести, могут быть реанимированы (переведены в статус EXECUTED), или обработаны повторно
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_kartoteka_entry
+                  remarks: Уникальный идентификатор записи картотеки
+              - column:
+                  name: order_id
+                  type: UUID
+                  remarks: Ссылка на payment_order
+              - column:
+                  name: reason
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+                  remarks: Причина помещения в картотеку (VALIDATION_FAILED, TECHNICAL_ERROR, COMMIT_FAILURE)
+              - column:
+                  name: archived
+                  type: BOOLEAN
+                  defaultValue: false
+                  constraints:
+                    nullable: false
+                  remarks: Признак, что запись в картотеке уже отработана
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+                  remarks: Дата помещения ордера в картотеку

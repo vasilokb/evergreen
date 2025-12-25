@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - include:
+      file: v0.1.0-insert_values_in_all_tables.sql
+      relativeToChangelogFile: true

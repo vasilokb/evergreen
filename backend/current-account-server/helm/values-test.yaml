@@ -1,0 +1,46 @@
+serviceName: current-account-server
+namespace: test
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/current-account-server/current-account-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: current-account-config
+secretName: current-account-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "300m"
+    memory: "256Mi"
+  limits:
+    cpu: "700m"
+    memory: "512Mi"
+fluentBitResources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+postgres:
+  configMapName: postgresql-config
+  db: ""
+  user: ""
+  password: ""
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30023
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: current-account-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

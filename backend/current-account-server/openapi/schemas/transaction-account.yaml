@@ -1,0 +1,9 @@
+components:
+  schemas:
+
+    TypeTransaction:
+      description: Тип транзакции
+      type: string
+      enum:
+        - REPLENISHMENT
+        - DEBIT

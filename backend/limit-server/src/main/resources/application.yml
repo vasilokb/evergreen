@@ -1,0 +1,112 @@
+server:
+  port: ${LIMIT_SERVER_PORT:8080}
+
+spring:
+  application:
+    name: limit-server
+  config:
+    import: optional:file:.env[.properties]
+
+  cloud:
+    kubernetes:
+      loadbalancer:
+        mode: service
+      discovery:
+        enabled: true
+      reload:
+        enabled: true
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    open-in-view: false
+
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    driver-class-name: org.postgresql.Driver
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      service-source: MS Limit
+      max.in.flight.requests.per.connection: ${KAFKA_MAX_IN_FLIGHT_REQUEST:5}
+      acks: all
+      enable-idempotence: ${KAFKA_IDEMPOTENCE:true}
+      linger: ${KAFKA_LINGER:0}
+      retries: ${KAFKA_RETRY:3}
+      request-timeout: ${KAFKA_REQUEST_TIMEOUT:10000}
+      topics:
+        limit-status-approved: limit-status-approved
+        expiration-notifications: request.close-data.seven-day
+
+schedulerDate:
+  interval-in-cron: "0 0 9 * * *"
+  expiration-check: "0 0 0 * * *"
+
+logging:
+  file:
+    name: logs/limit.log
+  logback:
+    rollingPolicy:
+      max-file-size: 5MB    # Максимальный размер файла логов
+      max-history: 5        # Максимальное количество архивированных логов
+      total-size-cap: 15MB  # Максимальный суммарный размер всех файлов логов
+  level:
+    com:
+      local:
+        resource-service: TRACE
+    org:
+      springframework:
+        orm:
+          jpa: TRACE
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: TRACE
+
+springdoc:
+  show-actuator: true #Добавим отображение эндпоинтов actuator в swagger-ui
+
+management:
+  metrics:
+    enable:
+      all: false
+      system.cpu.usage: true
+      http.server.requests: true
+      jvm.memory.used: true
+      jvm.memory.max: true
+      logback.events: true
+      business.operations.entity_created: true
+  info:
+    build: # Информация о сборке
+      enabled: true
+    env: # Информация о переменных окружения
+      enabled: true
+  endpoints:
+    web:
+      exposure: #Эндпоинты актуатора, доступные через веб
+        include:
+          - prometheus
+          - health
+          - info
+          - loggers
+          - logfile
+      base-path: /actuator
+  endpoint:
+    logfile: # Для просмотра содержимого файла логов
+      access: unrestricted
+    loggers: # Для просмотра и изменения уровней логирования в actuator
+      access: unrestricted
+  prometheus:
+    metrics:
+      export:
+        enabled: true

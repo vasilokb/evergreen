@@ -1,0 +1,107 @@
+include:
+  - project: "Laboratory/Evergreen/DevOpsRepo"
+    ref: main
+    file:
+      - "Templates/testcontainers-template.yml"
+      - "Templates/tests-jacoco-template.yml"
+      - "Templates/tests-sonar-template.yml" 
+      - "Templates/kaniko-build-template.yml"
+
+stages:
+  - test 
+  - build
+  - deploy
+
+test-testcontainers:
+  extends: .test-testcontainers
+  rules:
+    - if: $CI_COMMIT_BRANCH == "test"
+
+
+Tests:
+  stage: test
+  extends: .test-jacoco
+  needs:
+    - job: test-testcontainers # Используем шаблон Jacoco для тестов  # Выполняем только после завершения test-testcontainers
+  rules:
+    - if: $CI_COMMIT_BRANCH == "test"
+
+#Tests:sonarqube:
+ #stage: test
+ #extends: .test-sonar  # Используем шаблон SonarQube для анализа
+ #needs:
+  # - job: Tests  # Выполняем только после завершения Tests
+ #rules:
+   #- if: $CI_COMMIT_BRANCH == "test"
+
+
+Build:
+  stage: build
+  variables:
+    IMAGE_NAME: ${CI_PROJECT_NAME}
+  extends: .kaniko_build
+  rules:
+    - if: $CI_COMMIT_BRANCH == "test" || $CI_COMMIT_BRANCH == "main"
+
+
+deploy-k8s:
+  stage: deploy
+  image: dtzar/helm-kubectl:3.16.0
+  before_script:
+    - echo "Setting up Kubernetes context..."
+    - mkdir -p /root/.kube
+    - echo "${KUBE_CONFIG}" > /root/.kube/config
+    - chmod 600 /root/.kube/config
+    - kubectl config get-contexts
+    - kubectl get all --namespace dev --selector app=bki-server || true
+    - cd ./helm
+  script:
+    - echo "Deploying bki-server in dev..."
+    - helm upgrade "bki-server-helm-dev" ./
+      --install
+      --values ./values.yaml
+      --set image.tag=$CI_COMMIT_BRANCH
+      --namespace dev
+    - echo "Successfully deployed bki-server in dev"
+    - echo "Patching deployment with commitId annotation..."
+    - kubectl patch deployment bki-server -n dev -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"commitId\":\"${CI_COMMIT_SHORT_SHA}\"}}}}}"
+  after_script:
+    - kubectl get all --namespace dev --selector app=bki-server --output wide
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+  environment:
+    name: production
+
+deploy-k8s-test:
+  stage: deploy
+  image: dtzar/helm-kubectl:3.16.0
+  needs:
+    - job: Build
+  before_script:
+    - echo "Настройка контекста Kubernetes..."
+    - mkdir -p /root/.kube
+    - echo "${KUBE_CONFIG}" > /root/.kube/config
+    - chmod 600 /root/.kube/config
+    - kubectl config get-contexts
+    - kubectl get all --namespace test --selector app=bki-server || true
+    - cd ./helm
+  script:
+    - echo "Деплой bki-server в test..."
+    - helm upgrade "bki-server-helm-test" ./
+      --install
+      --values ./values-test.yaml
+      --set image.tag=$CI_COMMIT_BRANCH
+      --namespace test
+    - echo "Деплой bki-server в test успешно завершен"
+    - echo "Обновление deployment с аннотацией commitId..."
+    - kubectl patch deployment bki-server -n test -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"commitId\":\"${CI_COMMIT_SHORT_SHA}\"}}}}}"
+  after_script:
+    - kubectl get all --namespace test --selector app=bki-server --output wide
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "test"
+  environment:
+    name: test
+
+
+
+

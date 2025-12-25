@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/v1.0/01_create_tables.yaml
+  - include:
+      file: db/changelog/v1.0/02_add_category_and_update_client.yaml

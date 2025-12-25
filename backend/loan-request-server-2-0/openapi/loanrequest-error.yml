@@ -1,0 +1,83 @@
+components:
+  schemas:
+    ErrorDto:
+      title: Error
+      description: Схема для всех ответов с ошибками.
+      type: object
+      properties:
+        message:
+          title: message
+          description: Описание ошибки
+          type: string
+          example: "Сообщение ошибки"
+
+    #400
+    BadRequestErrorDto:
+      allOf:
+        - $ref: '#/components/schemas/ErrorDto'
+      description: Пример для некорректного запроса
+      properties:
+        message:
+          example: "Некорректный запрос. Проверьте параметры"
+    DocumentNotFoundErrorDto:
+      allOf:
+        - $ref: '#/components/schemas/ErrorDto'
+      description: Ошибка "Документ не найден"
+      properties:
+        message:
+          example: "Документ не найден."
+    InvalidDraftStatusErrorDto:
+      allOf:
+        - $ref: '#/components/schemas/ErrorDto'
+      description: Пример для некорректного запроса
+      properties:
+        message:
+          example: 'Некорректный запрос, заявка не находится в статусе Черновик'
+    #403
+    ForbiddenErrorDto:
+      allOf:
+        - $ref: '#/components/schemas/ErrorDto'
+      description: Пример для отказа в доступе
+      properties:
+        message:
+          example: "Отказано в доступе. Отсутствуют права на создание заявки"
+
+    #404
+    NotFoundErrorDto:
+      allOf:
+        - $ref: '#/components/schemas/ErrorDto'
+      description: Пример для данных не найдено
+      properties:
+        message:
+          example: "Сервер не может найти данные согласно запросу"
+
+    #500
+    InternalServerErrorDto:
+      allOf:
+        - $ref: '#/components/schemas/ErrorDto'
+      description: Пример для данных не найдено
+      properties:
+        message:
+          example: "Ошибка сервера. Повторите попытку запроса позже"
+
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BadRequestErrorDto'
+
+    NotFound:
+      description: Данные не найдены
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFoundErrorDto'
+
+    InternalServerError:
+      description: Ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InternalServerErrorDto'

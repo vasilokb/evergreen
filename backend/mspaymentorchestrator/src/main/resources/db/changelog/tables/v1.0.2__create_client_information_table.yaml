@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_client_information_table
+      author: Pyshkov Konstantin
+      comment: Create client_information table
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: client_information
+      changes:
+        - createTable:
+            tableName: client_information
+            schemaName: public
+            remarks: Хранит информацию по счёту клиента
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_client_information
+                  remarks: Идентификатор клиента
+              - column:
+                  name: bank_name
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+                  remarks: Наименование банка
+              - column:
+                  name: bic
+                  type: VARCHAR(9)
+                  constraints:
+                    nullable: false
+                  remarks: БИК
+              - column:
+                  name: kpp
+                  type: VARCHAR(9)
+                  constraints:
+                    nullable: false
+                  remarks: КПП
+              - column:
+                  name: client_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                  remarks: Cокращенное имя клиента
+              - column:
+                  name: inn
+                  type: VARCHAR(12)
+                  constraints:
+                    nullable: false
+                  remarks: Идентификационный номер налогоплательщика (ИНН) клиента
+              - column:
+                  name: ogrn
+                  type: VARCHAR(15)
+                  constraints:
+                    nullable: false
+                  remarks: Основной государственный регистрационный номер (ОГРН) клиента
+              - column:
+                  name: okved
+                  type: VARCHAR(15)
+                  constraints:
+                    nullable: false
+                  remarks: Код по классификатору видов экономической деятельности
+

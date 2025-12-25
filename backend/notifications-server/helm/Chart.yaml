@@ -1,0 +1,5 @@
+apiVersion: v2
+name: notifications-server
+description: A Helm chart for Notifications Server
+version: 0.1.0
+appVersion: "0.0.1-SNAPSHOT"

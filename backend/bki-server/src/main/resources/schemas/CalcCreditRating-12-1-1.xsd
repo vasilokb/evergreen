@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema
+        targetNamespace="http://evergreen.ru/bki/CalcCreditRating"
+        elementFormDefault="qualified"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:tns="http://evergreen.ru/bki/CalcCreditRating">
+
+    <!-- Request Elements -->
+    <xs:element name="CalcCreditRating">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="organizationName" type="xs:string"/>
+                <xs:element name="OGRN" type="xs:string"/>
+                <xs:element name="INN" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Response Elements -->
+    <xs:element name="CalcCreditRatingResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="clientID" type="xs:string"/>
+                <xs:element name="score">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="letter" type="tns:CreditRatingType"/>
+                            <xs:element name="description" type="xs:string"/>
+                            <xs:element name="reason" type="xs:string"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="requestDate" type="xs:dateTime"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Credit Rating Type -->
+    <xs:simpleType name="CreditRatingType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="BB"/>
+            <xs:enumeration value="B"/>
+            <xs:enumeration value="C"/>
+            <xs:enumeration value="D"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- SOAP Fault Type -->
+    <xs:element name="CreditRatingFault">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="faultCode" type="xs:string"/>
+                <xs:element name="faultMessage" type="xs:string"/>
+                <xs:element name="timestamp" type="xs:dateTime"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Credit Rating Descriptions -->
+    <xs:annotation>
+        <xs:appinfo>
+            <!-- BB: Умеренный риск -->
+            <tns:ratingDescription value="BB">
+                <tns:description>Умеренный риск</tns:description>
+                <tns:reason>Новые компании без кредитной истории, но есть финансовая отчетность и активы</tns:reason>
+            </tns:ratingDescription>
+
+            <!-- B: Повышенный риск -->
+            <tns:ratingDescription value="B">
+                <tns:description>Повышенный риск</tns:description>
+                <tns:reason>Компании с нестабильной выручкой или слабыми финпоказателями</tns:reason>
+            </tns:ratingDescription>
+
+            <!-- C: Высокий риск -->
+            <tns:ratingDescription value="C">
+                <tns:description>Высокий риск</tns:description>
+                <tns:reason>Компании с признаками финансовых проблем, нулевая отчетность</tns:reason>
+            </tns:ratingDescription>
+
+            <!-- D: Дефолт -->
+            <tns:ratingDescription value="D">
+                <tns:description>Дефолт</tns:description>
+                <tns:reason>Компании с просрочками, судами, банкротством</tns:reason>
+            </tns:ratingDescription>
+        </xs:appinfo>
+    </xs:annotation>
+</xs:schema>

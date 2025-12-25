@@ -1,0 +1,38 @@
+include:
+  - project: "Laboratory/Evergreen/DevOpsRepo"
+    ref: main
+    file:
+      - "Templates/testcontainers-template.yml"
+      - "Templates/tests-jacoco-template.yml"
+      - "Templates/tests-sonar-template.yml"
+      - "Templates/kaniko-build-template.yml"
+
+stages:
+  - test
+  - build
+  - deploy
+
+test-testcontainers:
+  extends: .test-testcontainers
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_COMMIT_BRANCH == "test"
+
+
+Tests:
+  stage: test
+  extends: .test-jacoco 
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_COMMIT_BRANCH == "test"
+
+
+Tests:sonarqube:
+  stage: test
+  extends: .test-sonar  # Используем шаблон SonarQube для анализа
+  needs:
+    - job: Tests  # Выполняем только после завершения Tests
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_COMMIT_BRANCH == "test"
+
+
+
+

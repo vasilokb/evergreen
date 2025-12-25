@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: Processing Service API
+  description: Управление запуском и выполнение сценариев Saga
+  version: 1.0.0
+servers:
+  - url: http://orchestrator-server.dev.svc.cluster.local:8080
+    description: Внутренний сервис в Kubernetes (dev namespace)
+  - url: http://172.17.1.117:30008
+    description: Внешний доступ через NodePort (для тестирования)
+paths:
+  /start-approval:
+    post:
+      tags:
+        - Saga
+      operationId: startApproval
+      summary: Инициализации саги для согласования кредитного лимита
+      description: Принимает UUID заявки на кредит, создается запись в таблице sagas со статусом PENDING
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'orchestrator-models.yaml#/components/schemas/LoanRequestIdDto'
+      responses:
+        200:
+          description: UUID заявки на кредит успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-models.yaml#/components/schemas/PendingSagaResponseDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'

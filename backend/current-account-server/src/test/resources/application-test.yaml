@@ -1,0 +1,26 @@
+spring:
+
+
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-test-master.yaml
+    user: test
+    password: test
+
+  datasource:
+    username: test
+    password: test
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  jackson:
+    time-zone: GMT+3
+
+feign:
+  clients:
+    employee-service:
+      name: employee-service

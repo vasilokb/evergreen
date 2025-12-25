@@ -1,0 +1,51 @@
+serviceName: notifications-server
+namespace: test
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/notifications-server/notifications-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: notifications-config
+secretName: notifications-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "300m"
+    memory: "200Mi"
+    ephemeralStorage: "2Gi"
+  limits:
+    cpu: "1"
+    memory: "500Mi"
+    ephemeralStorage: "5Gi" 
+fluentBitResources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+    ephemeralStorage: "256Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+    ephemeralStorage: "1Gi"
+
+postgres:
+  configMapName: postgresql-config
+  db: ""
+  user: ""
+  password: ""
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30017
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: loandeal-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

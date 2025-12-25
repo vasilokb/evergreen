@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: insert-table-pledge
+      author: Alex Grigorev
+      changes:
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: name
+                  value: GUARANTEE_OF_FOUNDERS
+              - column:
+                  name: description
+                  value: Поручительство учредителей
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: name
+                  value: GUARANTEE_OF_THIRD_PARTIES
+              - column:
+                  name: description
+                  value: Поручительство третьих лиц
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: name
+                  value: REAL_ESTATE_COLLATERAL
+              - column:
+                  name: description
+                  value: Залог недвижимости
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: name
+                  value: MOVABLE_PROPERTY_COLLATERAL
+              - column:
+                  name: description
+                  value: Залог движимого имущества
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: name
+                  value: BANK_GUARANTEE
+              - column:
+                  name: description
+                  value: Банковская гарантия
+        - insert:
+            tableName: pledge
+            columns:
+              - column:
+                  name: name
+                  value: INSURANCE_GUARANTEE
+              - column:
+                  name: description
+                  value: Страховая гарантия

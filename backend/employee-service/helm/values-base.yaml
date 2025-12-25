@@ -1,0 +1,40 @@
+serviceName: employee-server
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/employee-service/employee-service
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: employee-config
+secretName: employee-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "300m"
+    memory: "400Mi"
+  limits:
+    cpu: "600m"
+    memory: "800Mi"
+fluentBitResources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+postgres:
+  configMapName: postgresql-config
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092 # Изменить, когда будет развернута kafka в test
+env:
+  - name: logging.file.name
+    valueFrom:
+      configMapKeyRef:
+        name: client-config
+        key: logging.file.name
+  - name: logging.config
+    value: file:/app/logback spring.xml

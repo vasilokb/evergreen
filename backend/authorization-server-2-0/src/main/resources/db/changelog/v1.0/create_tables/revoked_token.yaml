@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-revoked_token-table
+      author: Tatarinov Anton
+      changes:
+        - createTable:
+            tableName: revoked_token
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_revoked_token_id
+                    nullable: false
+              - column:
+                  name: jti
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expired_at
+                  type: timestamp
+                  constraints:
+                    nullable: false

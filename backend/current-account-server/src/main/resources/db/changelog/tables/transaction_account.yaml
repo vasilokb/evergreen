@@ -1,0 +1,101 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1.0-create-table-transaction-account
+      author: Andrei Borisov
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: transaction_account
+      changes:
+        - createTable:
+            tableName: transaction_account
+            remarks: Таблица содержит информацию об операциях с расчетным счетом
+            columns:
+              - column:
+                  name: transaction_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                  remarks: Уникальный идентификатор операции с расчетным счетом
+              - column:
+                  name: curr_acc_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Уникальный идентификатор расчетного счета
+              - column:
+                  name: payment_order_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Уникальный идентификатор платежного ордера
+              - column:
+                  name: type_transaction
+                  type: varchar(13)
+                  constraints:
+                    nullable: false
+                  remarks: Тип транзакции
+              - column:
+                  name: amount_transaction
+                  type: decimal(15,2)
+                  constraints:
+                    nullable: false
+                  remarks: Сумма транзакции
+              - column:
+                  name: date_transaction
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+                  remarks: Дата транзакции
+
+        - addForeignKeyConstraint:
+            baseTableName: transaction_account
+            baseColumnNames: curr_acc_id
+            constraintName: fk_transaction_account_bank_account
+            referencedTableName: bank_account
+            referencedColumnNames: curr_acc_id
+
+        - addForeignKeyConstraint:
+            baseTableName: transaction_account
+            baseColumnNames: payment_order_id
+            referencedTableName: payment_order
+            referencedColumnNames: payment_order_id
+            constraintName: fk_transaction_account_payment_order
+
+  - changeSet:
+      id: v0.1.1-add-status-and-description
+      author: Vasiliy Fradkin
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            columnExists:
+              schemaName: public
+              tableName: transaction_account
+              columnName: status
+        - not:
+            columnExists:
+              schemaName: public
+              tableName: transaction_account
+              columnName: description
+      changes:
+        - addColumn:
+            tableName: transaction_account
+            columns:
+              - column:
+                  name: status
+                  type: varchar(20)
+                  remarks: Статус транзакции
+                  constraints:
+                    nullable: false
+        - addColumn:
+            tableName: transaction_account
+            columns:
+              - column:
+                  name: description
+                  type: varchar(100)
+                  remarks: Описание транзакции
+                  constraints:
+                    nullable: true
+

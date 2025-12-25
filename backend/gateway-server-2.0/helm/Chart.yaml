@@ -1,0 +1,5 @@
+apiVersion: v2
+name: gateway-server-2-0
+description: A Helm chart for Gateway-2-0 Server
+version: 0.1.0
+appVersion: "0.0.1-SNAPSHOT"

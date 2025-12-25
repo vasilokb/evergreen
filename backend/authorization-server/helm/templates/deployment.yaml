@@ -1,0 +1,135 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.serviceName }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.serviceName }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 3 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.serviceName }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.serviceName }}
+        env: {{ .Values.namespace }}
+        tier: {{ .Values.tier }}
+        owner: {{ .Values.owner }}
+
+    spec:
+      serviceAccountName: {{ .Values.serviceAccountName | default "default" }}
+      # Fluent Bit был отключён — ранее использовался как sidecar для логирования
+      # serviceAccountName: fluent-bit
+      volumes:
+        - name: logs
+          emptyDir: {}
+        # Fluent Bit был отключён — ранее использовался ConfigMap {{ .Values.serviceName }}-fluent-bit-config
+        # - name: fluent-bit-config
+        #   configMap:
+        #     name: {{ .Values.serviceName }}-fluent-bit-config
+        - name: logback-config
+          configMap:
+            name: {{ .Values.serviceName }}-logback-config
+        - name: otel-agent
+          emptyDir: {}
+      initContainers:
+        - name: download-otel-agent
+          image: curlimages/curl:latest
+          command: ["sh", "-c"]
+          args:
+            - curl -L -o /otel/opentelemetry-javaagent.jar https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar
+          volumeMounts:
+            - name: otel-agent
+              mountPath: /otel
+      containers:
+        - name: {{ .Values.serviceName }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.containerPort }}
+              name: http
+              protocol: TCP
+          resources:
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
+          env:
+            - name: AUTHORIZATION_SERVER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.configMapName }}
+                  key: AUTHORIZATION_SERVER_PORT
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.configMapName }}
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.postgres.configMapName }}
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.postgres.configMapName }}
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: POSTGRES_PASSWORD
+            - name: logging.file.name
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.configMapName }}
+                  key: logging.file.name
+            - name: logging.config
+              value: file:/app/logback-spring.xml
+            - name: SERVER_ADDRESS
+              value: {{ .Values.serverAddress | quote }}
+          volumeMounts:
+            - name: logs
+              mountPath: /logs
+            - name: logback-config
+              mountPath: /app/logback-spring.xml
+              subPath: logback-spring.xml
+            - name: otel-agent
+              mountPath: /otel
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.liveness.httpGet.path }}
+              port: {{ .Values.probes.liveness.httpGet.port }}
+              host: {{ .Values.probes.readiness.httpGet.host | default "" }}
+            initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.liveness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.readiness.httpGet.path }}
+              port: {{ .Values.probes.readiness.httpGet.port }}
+              host: {{ .Values.probes.readiness.httpGet.host | default "" }}
+            initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.readiness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+
+      imagePullSecrets:
+        - name: {{ .Values.imagePullSecret }}

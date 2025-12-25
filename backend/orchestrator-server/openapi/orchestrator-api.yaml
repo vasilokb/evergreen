@@ -1,0 +1,459 @@
+openapi: 3.1.0
+info:
+  title: Processing Service API
+  description: Управление запуском и выполнение сценариев Saga
+  version: 1.0.0
+servers:
+  - url: http://orchestrator-server.dev.svc.cluster.local:8081
+    description: Внутренний сервис в Kubernetes (dev namespace)
+  - url: http://172.17.1.117:30008
+    description: Внешний доступ через NodePort (для тестирования)
+paths:
+  /start-approval:
+    post:
+      tags:
+        - Saga
+      operationId: startApproval
+      summary: Инициализации саги для согласования кредитного лимита
+      description: Принимает UUID заявки на кредит, создается запись в таблице sagas со статусом PENDING
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'orchestrator-models.yaml#/components/schemas/LoanRequestIdDto'
+      responses:
+        200:
+          description: UUID заявки на кредит успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-models.yaml#/components/schemas/PendingSagaResponseDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+
+  /channel_notification:
+    post:
+      tags:
+        - ClientProcessing
+      operationId: getNotificationChannel
+      summary: получение каналов уведомления
+      description: Принимает список Client Id, запрашивает в MS Client email и number.
+      parameters:
+        - name: X-Request-ID
+          in: header
+          description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '123e4567-e89b-12d3-a456-426614174000'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: 'orchestrator-models.yaml#/components/schemas/ClientIdDto'
+      responses:
+        200:
+          description: UUID клиента успешно получен
+          headers:
+            X-Request-ID:
+              description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+              schema:
+                type: string
+                format: uuid
+              example: '123e4567-e89b-12d3-a456-426614174000'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'orchestrator-models.yaml#/components/schemas/ChannelNotificationDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+
+  /change-statuses:
+    patch:
+      tags:
+        - Processing
+      operationId: updateStatuses
+      summary: Изменение статуса заявок.
+      description: Изменяет статусы заявок согласно списку id.
+      requestBody:
+        description: Список id и новый статус.
+        content:
+          application/json:
+            schema:
+              title: 'UpdateStatusesDto'
+              $ref: 'orchestrator-models.yaml#/components/schemas/UpdateStatusesDto'
+        required: true
+      responses:
+        200:
+          description: Успешное обновление статусов заявок.
+        400:
+          description: Ошибка валидации данных или некорректный запрос.
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-errors.yaml#/components/schemas/ErrorDto'
+              example:
+                message: "Некорректный запрос. Проверьте параметры."
+        404:
+          description: Заявки с заданными id не найдены.
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-errors.yaml#/components/schemas/ErrorDto'
+              example:
+                message: "Заявки не найдены"
+        500:
+          description: Внутренняя ошибка сервера.
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-errors.yaml#/components/schemas/ErrorDto'
+              example:
+                message: "Ошибка сервера. Повторите попытку запроса позже."
+
+  /subrequest/autofill/{requestId}:
+    get:
+      tags:
+        - Processing
+      operationId: getSubrequestAutofillData
+      summary: Получение данных для автозаполнения дочерней заявки
+      description: |
+        Возвращает агрегированные данные из различных микросервисов для автозаполнения полей
+        при создании дочерней заявки в рамках одобренного лимита.
+      parameters:
+        - name: requestId
+          in: path
+          description: |
+            Уникальный идентификатор кредитной заявки
+          required: true
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+      responses:
+        200:
+          description: Успешное получение данных для автозаполнения
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-models.yaml#/components/schemas/SubRequestAutofillDto'
+        400:
+          description: Некорректный запрос. Проверьте параметры
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-errors.yaml#/components/schemas/ErrorDto'
+              example:
+                message: "Некорректный запрос. Проверьте параметры."
+        404:
+          description: Сервер не может найти данные согласно запросу
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-errors.yaml#/components/schemas/ErrorDto'
+              example:
+                message: "Данные по указанному requestId не найдены."
+        500:
+          description: Ошибка сервера. Повторите попытку позже
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-errors.yaml#/components/schemas/ErrorDto'
+              example:
+                message: "Ошибка сервера. Повторите попытку позже."
+
+  /create-subrequest:
+    post:
+      tags:
+        - Saga
+      operationId: startUpdating
+      summary: Инициализации саги для создания и подтверждения заявки в рамках одобренного лимита
+      description: Принимает UUID заявки на кредит, Номер основной заявки и Запрашиваемую сумму.<br>
+        создается запись в таблице sagas со статусом PENDING
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'orchestrator-models.yaml#/components/schemas/LimitUpdateRequestDto'
+      responses:
+        200:
+          description: Данные успешно получены
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-models.yaml#/components/schemas/PendingSagaResponseDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+
+  /update-status:
+    post:
+      tags:
+        - Processing
+      operationId: updateStatus
+      summary: Взаимодействие MS Limit и MS LoanRequest
+      description: Перенаправляет запрос из MS Limit в MS LoanRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'orchestrator-models.yaml#/components/schemas/UpdateStatusRequestDto'
+      responses:
+        200:
+          description: Статус заявки успешно обновлен
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-models.yaml#/components/schemas/MessageResponseDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        404:
+          $ref: 'orchestrator-errors.yaml#/components/responses/NotFound'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+
+  /client-info:
+    post:
+      tags:
+        - LimitProcessing
+      operationId: aggregateLimitsWithClientInfo
+      summary: Прием уведомлений об истечении срока действия лимита
+      description: |
+        Принимает список уведомлений об истечении лимита,
+        возвращает расширенные данные по клиентам и заявкам для MS Limit.
+      parameters:
+        - name: X-Request-ID
+          in: header
+          description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '123e4567-e89b-12d3-a456-426614174000'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: 'orchestrator-models.yaml#/components/schemas/LimitExpirationNotificationRequestDto'
+      responses:
+        200:
+          description: Успешный ответ с данными клиентов
+          headers:
+            X-Request-ID:
+              description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+              schema:
+                type: string
+                format: uuid
+              example: '123e4567-e89b-12d3-a456-426614174000'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'orchestrator-models.yaml#/components/schemas/LimitWithClientInfoResponseDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+
+  /documents/create:
+    post:
+      tags:
+        - Processing
+      operationId: createDealDocuments
+      summary: EP 6.8 Формирование и просмотр документов о сделке
+      description: Данный метод позволяет сотруднику банка сформировать пакет документов, а также<br>
+        просмотреть его для того чтобы удостовериться в корректности содержащейся в документах информации.
+      parameters:
+        - name: requestId
+          in: header
+          description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: "123e4567-e89b-12d3-a456-426614174000"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: 'CreateDealDocumentsRequestDto'
+              type: object
+              properties:
+                dealId:
+                  description: Уникальный идентификатор сделки
+                  type: string
+                  format: uuid
+                  example: "412e8401-e29b-41d4-a716-347645440001"
+              required:
+                - dealId
+      responses:
+        200:
+          description: Успешное выполнение запроса
+          content:
+            application/json:
+              schema:
+                title: 'CreateDealDocumentsDto'
+                $ref: 'orchestrator-models.yaml#/components/schemas/CreateDealDocumentsDto'
+        206:
+          description: Для генерации CurrentAccountInfoResponseDto
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: 'orchestrator-models.yaml#/components/schemas/CurrentAccountInfoResponseDto'
+                  - $ref: 'orchestrator-models.yaml#/components/schemas/LimitSpecificInfoResponseDto'
+                  - $ref: 'orchestrator-models.yaml#/components/schemas/SubRequestInfoResponseDto'
+                  - $ref: 'orchestrator-models.yaml#/components/schemas/LoanDealInfoResponseDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        404:
+          $ref: 'orchestrator-errors.yaml#/components/responses/NotFound'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+
+  /client-email:
+    post:
+      tags:
+        - LimitProcessing
+      operationId: getClientEmail
+      summary: Сбор данных по заявке и клиенту для отправки в MS Limit
+      description: >
+        Оркестратор получает список UUID заявок, собирает данные из MS LoanRequest и MS Client,
+        формирует DTO с email и отправляет в MS Limit.
+      parameters:
+        - name: X-Request-ID
+          in: header
+          description: Уникальный идентификатор запроса
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+                format: uuid
+                description: Список UUID заявок на кредит
+      responses:
+        '200':
+          description: Данные успешно собраны
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'orchestrator-models.yaml#/components/schemas/ClientEmailResponseDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+
+  /client-contact-details:
+    post:
+      tags:
+        - LoanDealProcessing
+      operationId: getNotificationChannelBySubRequestId
+      summary: EP 6.12 Данный метод позволяет получать e-mail для отправки сообщения через Kafka в сценарии
+      description: |
+        Принимает уникальный номер дочерней заявки, возвращает каналы для уведомлений.
+      parameters:
+        - name: X-Request-ID
+          in: header
+          description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '123e4567-e89b-12d3-a456-426614174000'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'orchestrator-models.yaml#/components/schemas/SubRequestIdDto'
+      responses:
+        200:
+          description: Успешный ответ с данными клиентов
+          headers:
+            X-Request-ID:
+              description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+              schema:
+                type: string
+                format: uuid
+              example: '123e4567-e89b-12d3-a456-426614174000'
+          content:
+            application/json:
+              schema:
+                  $ref: 'orchestrator-models.yaml#/components/schemas/ChannelNotificationDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        404:
+          $ref: 'orchestrator-errors.yaml#/components/responses/NotFound'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+
+  /requests:
+    get:
+      tags:
+        - Processing
+      summary: EP 4.14 Реестр заявок и использование фильтрации
+      description: Позволяет сотруднику с соответствующим правом на просмотр информации о заявках<br>
+        на кредит получать, просматривать и фильтровать информацию о всех заявках клиентов
+      operationId: getRequestsWithFilterAndPagination
+      parameters:
+        - in: query
+          name: filter
+          description: Параметры фильтрации заявок
+          schema:
+            $ref: 'orchestrator-models.yaml#/components/schemas/GetRequestsFilterRequestDto'
+          style: deepObject
+          explode: true
+      responses:
+        200:
+          description: Информация о заявках на кредит с фильтрацией и пагинацией
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-models.yaml#/components/schemas/GetRequestsResponseDto'
+        204:
+          description: No Content
+          content:
+            application/json:
+              schema:
+                $ref: 'orchestrator-models.yaml#/components/schemas/LoanRequestInfoResponseDto'
+        400:
+          $ref: 'orchestrator-errors.yaml#/components/responses/BadRequest'
+        404:
+          $ref: 'orchestrator-errors.yaml#/components/responses/NotFound'
+        500:
+          $ref: 'orchestrator-errors.yaml#/components/responses/InternalServerError'
+        504:
+          $ref: 'orchestrator-errors.yaml#/components/responses/GatewayTimeout'

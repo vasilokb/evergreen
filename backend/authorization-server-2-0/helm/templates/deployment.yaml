@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.serviceName }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.serviceName }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 3 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.serviceName }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.serviceName }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccountName | default "default" }}
+      containers:
+      - name: {{ .Values.serviceName }}
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        ports:
+        - containerPort: {{ .Values.containerPort }}
+          name: http
+          protocol: TCP
+        imagePullPolicy: {{ .Values.image.imagePullPolicy }}
+        resources:
+          requests:
+            cpu: {{ .Values.resources.requests.cpu }}
+            memory: {{ .Values.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.resources.limits.cpu }}
+            memory: {{ .Values.resources.limits.memory }}
+        env:
+        - name: AUTHORIZATION_SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMapName }}
+              key: AUTHORIZATION_SERVER_PORT
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMapName }}
+              key: KAFKA_BOOTSTRAP_SERVERS
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.postgres.configMapName }}
+              key: POSTGRES_HOST
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.postgres.configMapName }}
+              key: POSTGRES_PORT
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretName }}
+              key: POSTGRES_DB
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretName }}
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretName }}
+              key: POSTGRES_PASSWORD
+        - name: logging.file.name
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMapName }}
+              key: logging.file.name
+        - name: logging.config
+          value: file:/app/logback spring.xml
+        volumeMounts:
+        - name: logs
+          mountPath: /logs
+        - name: logback-config
+          mountPath: /app/logback spring.xml
+          subPath: logback-spring.xml
+      volumes:
+      - name: logs
+        emptyDir: {}
+      - name: fluent-bit-config
+        configMap:
+          name: {{ .Values.serviceName }}-fluent-bit-config
+      - name: logback-config
+        configMap:
+          name: {{ .Values.serviceName }}-logback-config
+      imagePullSecrets:
+      - name: {{ .Values.imagePullSecret }}

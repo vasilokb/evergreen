@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changeset/v0/1/v0.1-0-create-table-categories.yaml
+  - include:
+      file: db/changelog/changeset/v0/1/v0.1-0-create-table-document-statuses.yaml
+  - include:
+      file: db/changelog/changeset/v0/1/v0.1-0-create-table-tags.yaml
+  - include:
+      file: db/changelog/changeset/v0/1/v0.1-0-create-table-document-types.yaml
+  - include:
+      file: db/changelog/changeset/v0/1/v0.1-0-create-table-documents.yaml
+  - include:
+      file: db/changelog/changeset/v0/1/v0.1-0-create-table-document-tags.yaml
+  - include:
+      file: db/changelog/changeset/v0/1/v0.1-0-create-table-document-files.yaml
+  - include:
+      file: db/changelog/changeset/v0/1/v0.1-0-create-table-audit-log.yaml

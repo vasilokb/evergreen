@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: kafka-outbox-event
+      author: Vladlen Marakushin
+      changes:
+        - createTable:
+            tableName: outbox_event
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: aggregate_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: topic
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payload
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: processed
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: NOW()
+        - createIndex:
+            indexName: idx_outbox_event_processed_id
+            tableName: outbox_event
+            columns:
+              - column:
+                  name: processed
+              - column:
+                  name: id

@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-4-add-constraints-limit-2025-05-30
+      author: Musaev Aleksey
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: loan_limit
+        - columnExists:
+            tableName: loan_limit
+            columnName: approved_rate
+        - columnExists:
+            tableName: loan_limit
+            columnName: approved_amount
+        - columnExists:
+            tableName: loan_limit
+            columnName: remaining_amount
+        - columnExists:
+            tableName: loan_limit
+            columnName: decision_date
+        - columnExists:
+            tableName: loan_limit
+            columnName: decision_valid_until
+      changes:
+        - sqlFile:
+            path: db/changelog/changeset/v0.1/v0.1-4-add-constraints-limit.sql
+            stripComments: true
+            endDelimiter: ;

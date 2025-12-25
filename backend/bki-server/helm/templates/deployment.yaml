@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.serviceName }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.serviceName }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy: 
+    type: {{ .Values.strategy.type }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 3 }}
+  selector:
+    matchLabels:
+      app: {{ .Values.serviceName }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.serviceName }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccountName | default "default" }}
+      containers:
+      - name: {{ .Values.serviceName }}
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        ports:
+        - containerPort: {{ .Values.containerPort }}
+          name: http
+          protocol: TCP
+        imagePullPolicy: {{ .Values.image.imagePullPolicy }}
+        resources:
+          requests:
+            cpu: {{ .Values.resources.requests.cpu }}
+            memory: {{ .Values.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.resources.limits.cpu }}
+            memory: {{ .Values.resources.limits.memory }}
+        env:
+        - name: BKI_SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMapName }}
+              key: BKI_SERVER_PORT
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMapName }}
+              key: KAFKA_BOOTSTRAP_SERVERS
+        - name: MONGO_HOST
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretName }}
+              key: MONGO_HOST
+        - name: MONGO_PORT
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretName }}
+              key: MONGO_PORT
+        - name: MONGO_DB
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretName }}
+              key: MONGO_DB
+        - name: MONGO_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretName }}
+              key: MONGO_USER
+        - name: MONGO_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secretName }}
+              key: MONGO_PASSWORD
+        - name: logging.file.name
+          valueFrom:
+            configMapKeyRef:
+              name: {{ .Values.configMapName }}
+              key: logging.file.name
+        - name: logging.config
+          value: file:/app/logback spring.xml
+        - name: SERVER_ADDRESS
+          value: {{ .Values.serverAddress | quote }}
+        volumeMounts:
+        - name: logs
+          mountPath: /logs
+        - name: logback-config
+          mountPath: /app/logback spring.xml
+          subPath: logback-spring.xml
+        livenessProbe:
+          tcpSocket:
+            port: {{ .Values.probes.liveness.port}}
+          initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
+          periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+        readinessProbe:
+          tcpSocket:
+            port: {{ .Values.probes.readiness.port}}
+          initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
+          periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+      volumes:
+      - name: logs
+        emptyDir: {}
+      - name: fluent-bit-config
+        configMap:
+          name: {{ .Values.serviceName }}-fluent-bit-config
+      - name: logback-config
+        configMap:
+          name: {{ .Values.serviceName }}-logback-config
+      imagePullSecrets:
+      - name: {{ .Values.imagePullSecret }}

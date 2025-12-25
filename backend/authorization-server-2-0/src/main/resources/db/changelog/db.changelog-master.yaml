@@ -1,0 +1,46 @@
+databaseChangeLog:
+  # Создаём таблицы
+  - include:
+      file: db/changelog/v1.0/create_tables/account.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/account_role.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/account_status.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/auth_source.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/login_attempt.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/passport.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/position.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/reset_code.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/revoked_token.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/role.yaml
+  - include:
+      file: db/changelog/v1.0/create_tables/password_history.yaml
+
+  # Устанавшиваем связи между таблицами
+  - include:
+      file: db/changelog/v1.0/create_relations/account_role-account.yaml
+  - include:
+      file: db/changelog/v1.0/create_relations/account_role-role.yaml
+  - include:
+      file: db/changelog/v1.0/create_relations/auth_source-account.yaml
+  - include:
+      file: db/changelog/v1.0/create_relations/login_attempt-account.yaml
+  - include:
+      file: db/changelog/v1.0/create_relations/login_attempt-auth_source.yaml
+  - include:
+      file: db/changelog/v1.0/create_relations/password_history-account.yaml
+
+  #Изменение таблиц
+  - include:
+      file: db/changelog/v1.0/change_table/drop_passport.yaml
+  - include:
+      file: db/changelog/v1.0/change_table/drop_position.yaml
+  - include:
+      file: db/changelog/v1.0/change_table/drop_account_status.yaml

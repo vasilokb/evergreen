@@ -1,0 +1,52 @@
+server:
+  port: ${DOC_STORAGE_SERVICE_PORT:8084}
+spring:
+  application:
+    name: docstorage-service
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+    cloud:
+      kubernetes:
+        loadbalancer:
+          mode: service
+        discovery:
+          enabled: true
+        reload:
+          enabled: true
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    driver-class-name: org.postgresql.Driver
+
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: TRACE
+    org:
+      springframework:
+        orm:
+          jpa: TRACE
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: TRACE
+#    org.springframework.kafka: DEBUG
+#    org.apache.kafka: INFO

@@ -1,0 +1,22 @@
+databaseChangeLog:
+  # Создаём таблицы
+  - include:
+      file: db/changelog/init/table/employee.yml
+  - include:
+      file: db/changelog/init/table/employee_photos.yml
+  - include:
+      file: db/changelog/init/table/passport.yml
+  - include:
+      file: db/changelog/init/table/position.yml
+
+  # Устанавливаем связи между таблицами
+  - include:
+      file: db/changelog/init/relation/employee_photo-employee.yml
+  - include:
+      file: db/changelog/init/relation/employee-position.yml
+  - include:
+      file: db/changelog/init/relation/passport_employee.yml
+
+  # Начальная загрузка данных
+  - include:
+      file: db/changelog/data/initial_data.yml

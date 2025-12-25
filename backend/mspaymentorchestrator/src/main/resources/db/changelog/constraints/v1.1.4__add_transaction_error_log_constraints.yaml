@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_transaction_error_log_constraints
+      author: Pyshkov Konstantin
+      changes:
+        - addForeignKeyConstraint:
+            baseTableSchemaName: public
+            baseTableName: transaction_error_log
+            baseColumnNames: transaction_id
+            referencedTableSchemaName: public
+            referencedTableName: financial_transaction
+            referencedColumnNames: id
+            constraintName: fk_transaction_error_log_transaction_id
+            deferrable: false
+            initiallyDeferred: false
+            onDelete: RESTRICT
+            onUpdate: RESTRICT
+            validate: true
+
+        - addForeignKeyConstraint:
+            baseTableSchemaName: public
+            baseTableName: transaction_error_log
+            baseColumnNames: order_id
+            referencedTableSchemaName: public
+            referencedTableName: payment_order
+            referencedColumnNames: id
+            constraintName: fk_transaction_error_log_order_id
+            deferrable: false
+            initiallyDeferred: false
+            onDelete: RESTRICT
+            onUpdate: RESTRICT
+            validate: true
+
+        - sql:
+            sql: >
+              ALTER TABLE transaction_error_log
+              ADD CONSTRAINT chk_transaction_error_log_phase_values
+              CHECK (phase IN ('INITIATE', 'PREPARE', 'COMMIT'))

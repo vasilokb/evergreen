@@ -1,0 +1,41 @@
+serviceName: gateway-server
+namespace: test
+replicaCount: 1
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/gateway-server/gateway-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: gateway-config
+secretName: gateway-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "500m"
+    memory: "300Mi"
+  limits:
+    cpu: "1"
+    memory: "600Mi"
+postgres:
+  configMapName: postgresql-config
+  db: ""
+  user: ""
+  password: ""
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30013
+env:
+  - name: AUTHORIZATION_SERVICE_HOST
+    value: "authorization-service"
+  - name: AUTHORIZATION_SERVICE_PORT
+    value: "30011"
+  - name: CLIENT_SERVICE_HOST
+    value: "client-service"
+  - name: CLIENT_SERVICE_PORT
+    value: "30012"
+
+clientService:
+  host: client-service
+  port: 8080

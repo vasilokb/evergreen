@@ -1,0 +1,23 @@
+spring:
+  kafka:
+    admin:
+      properties:
+        auto.create.topics.enable: true
+    consumer:
+      properties:
+        allow.auto.create.topics: true
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+  cache:
+    type: none
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master-test.yaml
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE

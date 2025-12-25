@@ -1,0 +1,10 @@
+.gitlab-ci-local
+
+   .venv
+   .idea
+   pgdata
+   __pycache__
+   *.pyc
+   *.pyo
+   *.pyd
+   .git

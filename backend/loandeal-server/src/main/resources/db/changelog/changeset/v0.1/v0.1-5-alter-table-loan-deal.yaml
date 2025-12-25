@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-5-alter-table-loan-deal-2025-09-30
+      author: Vladlen Marakushin
+      changes:
+        - addColumn:
+            tableName: loan_deal
+            columns:
+              - column:
+                  name: cur_account_id
+                  type: uuid
+                  constraints:
+                    nullable: true
+                  remarks: Уникальный идентификатор расчётного счёта

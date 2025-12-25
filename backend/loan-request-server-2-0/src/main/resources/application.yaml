@@ -1,0 +1,80 @@
+server:
+  port: ${LOAN_REQUEST_SERVICE_PORT:8080}
+spring:
+  application:
+    name: loanrequest-service
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+    cloud:
+      kubernetes:
+        loadbalancer:
+          mode: service
+        discovery:
+          enabled: true
+        reload:
+          enabled: true
+  messages:
+    basename: messages/messages,documents/documents
+    encoding: UTF-8
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none  # В зависимости от потребностей
+    show-sql: true  # Для отображения SQL-запросов
+
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    driver-class-name: org.postgresql.Driver
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: ${KAFKA_KEY_SERIALIZER:org.apache.kafka.common.serialization.StringSerializer}
+      value-serializer: ${KAFKA_VALUE_SERIALIZER:org.springframework.kafka.support.serializer.JsonSerializer}
+      acks: ${KAFKA_ACKS:all}
+      retries: ${KAFKA_RETRIES:3}
+      properties:
+        enable.idempotence: ${KAFKA_ENABLE_IDEMPOTENCE:true}
+        delivery.timeout.ms: ${KAFKA_DELIVERY_TIMEOUT:35000}
+        request.timeout.ms: ${KAFKA_REQUEST_TIMEOUT:10000}
+    topic-properties:
+      topics:
+        request-status-rejected: ${KAFKA_TOPIC_REJECTED:request.status.rejected}
+        limit-status-preliminary-approved: ${KAFKA_TOPIC_PRELIMINARY_APPROVED:limit.status.preliminary.approved}
+      partitions: ${KAFKA_TOPIC_PARTITIONS:1}
+      replication_factor: ${KAFKA_TOPIC_REPLICATION:1}
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: TRACE
+    org:
+      springframework:
+        orm:
+          jpa: TRACE
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: TRACE
+    org.apache.kafka: INFO
+    org.springframework.kafka: INFO
+    org.springframework.kafka.core.KafkaAdmin: DEBUG
+
+app:
+  kafka-outbox:
+    initial-delay-ms: 20000
+    delay-ms: 10000
+    events-per-work: 100
+

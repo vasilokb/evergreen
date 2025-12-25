@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/loan_request_service_2.0_db
+    username: postgres
+    password: postgres
+
+app:
+  kafka-outbox:
+    initial-delay-ms: 20000
+    delay-ms: 10000
+    events-per-work: 100

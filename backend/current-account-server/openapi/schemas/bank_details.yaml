@@ -1,0 +1,13 @@
+components:
+  schemas:
+    BankDetailsId:
+      title: bankDetailsId
+      description: Уникальный идентификатор реквизитов банка
+      type: string
+      format: uuid
+      example: "fcaa0a82-8163-409d-a8d7-cb6972ea0921"
+    BankName:
+      title: bankName
+      description: Полное наименование банка
+      type: string
+      example: "ПАО EverGreen"

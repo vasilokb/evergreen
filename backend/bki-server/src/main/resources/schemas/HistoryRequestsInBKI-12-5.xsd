@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema
+        targetNamespace="http://evergreen.ru/bki/BKIHistory"
+        elementFormDefault="qualified"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:ever="http://evergreen.ru/bki/BKIHistory">
+
+    <!-- ===== Запрос (BKIHistory) ===== -->
+    <xs:element name="BKIHistory">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="clientId" type="xs:int"/>
+                <xs:element name="businessType" type="ever:BusinessType"/>
+                <xs:element name="requestDateFrom" type="xs:date" minOccurs="0"/>
+                <xs:element name="requestDateTo" type="xs:date" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===== Успешный ответ (BKIHistoryResponse) ===== -->
+    <xs:element name="BKIHistoryResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="RequestHistory" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="Request" maxOccurs="unbounded" minOccurs="0">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="requestId" type="xs:int"/>
+                                        <xs:element name="requestDate" type="xs:dateTime"/>
+                                        <xs:element name="requestType" type="ever:BusinessType"/>
+                                        <xs:element name="status" type="ever:StatusType"/>
+                                        <xs:element name="score" type="xs:int" minOccurs="0"/>
+                                        <xs:element name="details" minOccurs="0">
+                                            <xs:complexType>
+                                                <xs:sequence>
+                                                    <xs:element name="amount" type="xs:decimal"/>
+                                                    <xs:element name="currency" type="xs:string"/>
+                                                </xs:sequence>
+                                            </xs:complexType>
+                                        </xs:element>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===== Ошибка (BKIHistoryFault) ===== -->
+    <xs:element name="BKIHistoryFault">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="errorCode" type="xs:int"/>
+                <xs:element name="errorMessage" type="xs:string"/>
+                <xs:element name="additionalInfo" minOccurs="0">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="clientId" type="xs:int"/>
+                            <xs:element name="periodStart" type="xs:date"/>
+                            <xs:element name="periodEnd" type="xs:date"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="timestamp" type="xs:dateTime"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===== Заголовок аутентификации ===== -->
+    <xs:element name="AuthHeader">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="Login" type="xs:string"/>
+                <xs:element name="Password" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- ===== Кастомные типы данных ===== -->
+    <xs:simpleType name="BusinessType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="credit"/>
+            <xs:enumeration value="loan"/>
+            <xs:enumeration value="mortgage"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="StatusType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="approved"/>
+            <xs:enumeration value="rejected"/>
+            <xs:enumeration value="pending"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

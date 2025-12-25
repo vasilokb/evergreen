@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-passport-employee-relation
+      author: Chakhlova Elena
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: employee_id
+            baseTableName: passport
+            referencedColumnNames: id
+            referencedTableName: employee
+            constraintName: fk_passport_employee_id

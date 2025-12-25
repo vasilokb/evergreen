@@ -1,0 +1,5 @@
+apiVersion: v2
+name: authorization-server
+description: A Helm chart for Authorization Server
+version: 0.1.0
+appVersion: "0.0.1-SNAPSHOT"

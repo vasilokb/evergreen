@@ -1,0 +1,40 @@
+services:
+  limit-server:
+    image: cr.yandex/crpqhm9qhte79o09rkl7/limit-server/limit-server:test
+    container_name: limit-server
+    ports:
+      - "30014:8080"
+    volumes:
+      - /home/gitlab-runner/.docker/config.json:/root/.docker/config.json  # Подхватывает yandex secrets
+    environment:
+      - LIMIT_SERVER_PORT=8080
+      - POSTGRES_HOST=postgresql
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${PG_LIMIT_DB_USER}
+      - POSTGRES_PASSWORD=${PG_LIMIT_DB_PASSWORD}
+      - POSTGRES_DB=${PG_LIMIT_DB_NAME}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    mem_limit: 512m
+    mem_reservation: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD", "curl", "-f","http://localhost:8080/api/v1.0/limit/health-check"]
+      interval: 30s
+      timeout: 45s
+      retries: 5
+      start_period: 60s
+    networks:
+      - kafka-net
+      - dbnet
+    restart: always
+
+
+networks:
+  kafka-net:
+    driver: bridge
+    name: kafka-net
+  dbnet:
+    driver: bridge
+    name: dbnet
+
+

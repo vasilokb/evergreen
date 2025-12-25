@@ -1,0 +1,66 @@
+serviceName: authorization-server
+namespace: test
+tier: backend
+owner: Mikhail
+replicaCount: 1
+revisionHistoryLimit: 3
+serviceAccountName: default
+strategy:
+  type: Recreate
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/authorization-server/authorization-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: authorization-config
+secretName: authorization-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: 300m
+    memory: 500Mi
+  limits:
+    cpu: 600m
+    memory: 1Gi
+
+probes:
+  liveness:
+    httpGet:
+      path: /api/auth/health
+      port: 8080
+    initialDelaySeconds: 60
+    periodSeconds: 15
+    timeoutSeconds: 10
+    failureThreshold: 10
+  readiness:
+    httpGet:
+      path: /api/auth/health
+      port: 8080
+    initialDelaySeconds: 45
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 5
+
+postgres:
+  configMapName: postgresql-config
+  db: ""
+  user: ""
+  password: ""
+
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30011 
+
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092 
+
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: authorization-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback-spring.xml

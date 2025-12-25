@@ -1,0 +1,55 @@
+databaseChangeLog:
+  - changeSet:
+      id: document_category_table
+      author: Ladyzhenka Vitali
+      changes:
+        - sql:
+            sql: |
+              -- Таблица category уже существует в БД, это описание для документации
+              -- Структура: id (UUID, NOT NULL, PRIMARY KEY), category_name (varchar(255)), description (varchar(500))
+              -- Данные сохраняются вручную или через другой процесс
+            dbms: postgresql
+            splitStatements: false
+            endDelimiter: ;
+
+  - changeSet:
+      id: add_category_id_to_client
+      author: Ladyzhenka Vitali
+      changes:
+        - addColumn:
+            tableName: client
+            columns:
+              - column:
+                  name: category_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_client_category
+                    references: category(id)
+            # Пропускаем выполнение, если колонка уже существует
+            preConditions:
+              - onFail: MARK_RAN
+              - not:
+                  - columnExists:
+                      tableName: client
+                      columnName: category_id
+        - addForeignKeyConstraint:
+            constraintName: fk_client_category
+            baseTableName: client
+            baseColumnNames: category_id
+            referencedTableName: category
+            referencedColumnNames: id
+            # Пропускаем выполнение, если внешний ключ уже существует
+            preConditions:
+              - onFail: MARK_RAN
+              - not:
+                  - foreignKeyConstraintExists:
+                      baseTableName: client
+                      constraintName: fk_client_category
+      rollback:
+        - dropForeignKeyConstraint:
+            constraintName: fk_client_category
+            baseTableName: client
+        - dropColumn:
+            tableName: client
+            columnName: category_id

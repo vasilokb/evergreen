@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changeset/v1.0/v1.0-create-table-saga.yaml
+  - include:
+      file: db/changelog/changeset/v1.0/v1.0-create-table-saga-step.yaml
+  - include:
+      file: db/changelog/changeset/v1.0/v1.0-create-table-execution-log.yaml
+  - include:
+      file: db/changelog/changeset/v1.0/v1.0-insert-table-saga-step.sql
+  - include:
+      file: db/changelog/changeset/v1.0/v1.0-insert-table-saga-step-limit-updating.sql
+  - include:
+      file: db/changelog/changeset/v1.0/v1.1-update-saga-step-calculate-rate-to-rate.sql

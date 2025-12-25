@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_columns_to_auth_source
+      author: Tatarinov Anton
+      changes:
+        - delete:
+            tableName: auth_source
+        - addColumn:
+            tableName: auth_source
+            columns:
+              - column:
+                  name: employee_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: jti
+                  type: uuid
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseColumnNames: employee_id
+            baseTableName: auth_source
+            referencedColumnNames: id
+            referencedTableName: employee
+            constraintName: fk_auth_source_employee_id

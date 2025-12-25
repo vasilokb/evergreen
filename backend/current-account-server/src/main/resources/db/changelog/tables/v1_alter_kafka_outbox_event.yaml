@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: v1_alter_kafka_outbox_event
+      author: Vladlen Marakushin
+      changes:
+        - dropColumn:
+            tableName: outbox_event
+            columnName: aggregate_id
+        - dropColumn:
+            tableName: outbox_event
+            columnName: processed
+        - createIndex:
+            indexName: idx_outbox_event_created_at_id
+            tableName: outbox_event
+            columns:
+              - column:
+                  name: created_at
+              - column:
+                  name: id

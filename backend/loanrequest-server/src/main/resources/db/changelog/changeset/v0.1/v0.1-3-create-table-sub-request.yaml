@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-3-create-table-sub-request
+      author: Marina Sulaeva
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: sub_request
+      changes:
+        - createTable:
+            tableName: sub_request
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                  remarks: Уникальный идентефикатор
+              - column:
+                  name: sub_request_id
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                  remarks: Уникальный номер дочерней заявки (задается как номер главной заявки + порядковый номер создания дочерней заявки)
+              - column:
+                  name: request_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_sub_request_loan_request
+                    referencedTableName: loan_request
+                    referencedColumnNames: request_id
+                  remarks: Уникальный номер главной заявки
+              - column:
+                  name: taken_amount
+                  type: decimal(15,2)
+                  remarks: Фактически взятая сумма
+              - column:
+                  name: create_date
+                  type: timestamp with time zone
+                  defaultValue: now()
+                  remarks: Дата создания дочерней заявки
+              - column:
+                  name: close_date
+                  type: timestamp with time zone
+                  remarks: Дата и время закрытия дочерней заявки
+              - column:
+                  name: status_update_date
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+                  remarks: Дата и время последнего изменения статуса
+              - column:
+                  name: sub_request_status
+                  type: varchar
+                  constraints:
+                    nullable: false
+                  remarks: Статус дочерней заявки

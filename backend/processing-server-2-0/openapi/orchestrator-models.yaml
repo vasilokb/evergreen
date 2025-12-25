@@ -1,0 +1,53 @@
+components:
+  schemas:
+    LoanRequestIdDto:
+      title: Loan Request Id Dto
+      description: Идентификатор заявки на кредит.
+      type: object
+      properties:
+        loanRequestId:
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      required:
+        - loanRequestId
+
+    PendingSagaResponseDto:
+      title: Pending Saga Response Dto
+      description: Информация о инициализированной саге.
+      type: object
+      properties:
+        sagaId:
+          description: Идентификатор саги
+          type: string
+          format: uuid
+          example: '153882e0-0584-413e-949c-079283cfa9e1'
+        status:
+          description: Статус состояния саги
+          type: string
+          example: 'PENDING'
+        scenarioType:
+          description: Тип сценария саги
+          type: string
+          example: 'LIMIT_APPROVAL'
+        initiator:
+          description: Инициатор создания саги
+          type: string
+          example: 'HTTP'
+        createdAt:
+          description: Дата создания саги
+          type: string
+          format: date-time
+          example: '2025-07-03 09:14:03'
+
+    MessageResponseDto:
+      title: Message Response Dto
+      description: Схема сообщения успешных ответов.
+      type: object
+      properties:
+        message:
+          title: message
+          description: Описание ответа
+          type: string
+          readOnly: true

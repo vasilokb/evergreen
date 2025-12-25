@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-4-alter-table-loan-deal-2025-08-05
+      author: Aleksandr Grigorev
+      changes:
+        - modifyDataType:
+            tableName: loan_deal
+            columnName: status
+            newDataType: VARCHAR(32)

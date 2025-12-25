@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+        name="CreditRatingService"
+        targetNamespace="http://evergreen.ru/bki/CalcCreditRating"
+        xmlns="http://schemas.xmlsoap.org/wsdl/"
+        xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        xmlns:tns="http://evergreen.ru/bki/CalcCreditRating"
+        xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+
+    <types>
+        <xs:schema
+                targetNamespace="http://evergreen.ru/bki/CalcCreditRating"
+                elementFormDefault="qualified">
+            <xs:import namespace="http://evergreen.ru/bki/CalcCreditRating" schemaLocation="CalcCreditRating-12-1-1.xsd"/>
+        </xs:schema>
+    </types>
+
+    <message name="CalcCreditRatingRequest">
+        <part name="parameters" element="tns:CalcCreditRating"/>
+    </message>
+
+    <message name="CalcCreditRatingResponse">
+        <part name="parameters" element="tns:CalcCreditRatingResponse"/>
+    </message>
+
+    <message name="CreditRatingFault">
+        <part name="fault" element="tns:CreditRatingFault"/>
+    </message>
+
+    <portType name="CreditRatingPortType">
+        <operation name="CalcCreditRating">
+            <input message="tns:CalcCreditRatingRequest"/>
+            <output message="tns:CalcCreditRatingResponse"/>
+            <fault name="fault" message="tns:CreditRatingFault"/>
+        </operation>
+    </portType>
+
+    <binding name="CreditRatingBinding" type="tns:CreditRatingPortType">
+        <soap:binding
+                style="document"
+                transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="CalcCreditRating">
+            <soap:operation
+                    soapAction="http://evergreen.ru/bki/CalcCreditRating"/>
+            <input>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+            <fault name="fault">
+                <soap:fault name="fault" use="literal"/>
+            </fault>
+        </operation>
+    </binding>
+
+    <service name="CreditRatingService">
+        <port
+                name="CreditRatingPort"
+                binding="tns:CreditRatingBinding">
+            <soap:address
+                    location="http://www.evergreen.ru/bki/CreditRating.asmx"/>
+        </port>
+    </service>
+</definitions>

@@ -1,0 +1,105 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-1-create-table-loan-deal-2025-03-28
+      author: Pavlyuk Ivan
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: loan_deal
+      changes:
+        - createTable:
+            tableName: loan_deal
+            remarks: Таблица содержит информацию по сделке
+            columns:
+              - column:
+                  name: deal_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                  remarks: Уникальный идентификатор записи
+              - column:
+                  name: sub_request_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    unique: true
+                    foreignKeyName: fk_sub_request_id
+                    referencedTableName: deal_request
+                    referencedColumnNames: sub_request_id
+                  remarks: Уникальный номер дочерней заявки
+              - column:
+                  name: limit_id
+                  type: uuid
+                  constraints:
+                    foreignKeyName: fk_limit_id
+                    referencedTableName: deal_limit
+                    referencedColumnNames: limit_id
+                  remarks: Индификатор лимита по главной заявке
+              - column:
+                  name: cur_acc_id
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_cur_acc_id
+                    referencedTableName: cur_acc
+                    referencedColumnNames: cur_acc_id
+                  remarks: Номер расчетного счета клиента
+              - column:
+                  name: credit_number
+                  type: char(17)
+                  constraints:
+                    nullable: false
+                    unique: true
+                  remarks: Идентификатор кредитного договора
+              - column:
+                  name: create_date
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+                  remarks: Дата и время создания сделки
+              - column:
+                  name: close_date
+                  type: timestamp
+                  remarks: Дата и время закрытия сделки
+                  constraints:
+                    nullable: false
+                    checkConstraint: "create_date <= close_date"
+              - column:
+                  name: term_tranch
+                  type: smallint
+                  constraints:
+                    nullable: false
+                    checkConstraint: "term_tranch <= deal_limit.approved_term_months AND term_tranch BETWEEN 10 AND 120"
+                  remarks: Срок транша на кредит
+              - column:
+                  name: repay_tranch
+                  type: varchar(255)
+                  remarks: График погашения
+              - column:
+                  name: status
+                  type: varchar(18)
+                  constraints:
+                    nullable: false
+                  remarks: Статус договора
+              - column:
+                  name: manager_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Идентификатор менеджера, закрепленного за клиентом
+              - column:
+                  name: agreement
+                  type: boolean
+                  constraints:
+                    nullable: false
+                  remarks: Необходимость дополнительного согласования сделки
+              - column:
+                  name: agreement_status
+                  type: varchar(18)
+                  remarks: Результат согласования второй руки
+              - column:
+                  name: comment
+                  type: varchar(255)
+                  remarks: Комментарии по сделке

@@ -1,0 +1,3 @@
+# Всегда LF для шелл-скриптов и gradlew
+*.sh text eol=lf
+gradlew text eol=lf

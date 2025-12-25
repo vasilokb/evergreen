@@ -1,0 +1,58 @@
+serviceName: bki-server 
+namespace: test
+replicaCount: 1
+revisionHistoryLimit: 3
+strategy:
+  type: Recreate
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/bki-server/bki-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: bki-config
+secretName: bki-mongo-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+  limits:
+    cpu: "500m"
+    memory: "1200Mi"
+fluentBitResources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+probes:
+  liveness:
+    port: 8080
+    initialDelaySeconds: 40
+    periodSeconds: 10
+  readiness:
+    port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 5
+mongo:
+  host: bW9uZ29kYi50ZXN0LnN2Yy5jbHVzdGVyLmxvY2Fs
+  port: MjcwMTc=
+  db: Ymtp
+  user: YWRtaW4=
+  password: dmVyeXN0cm9uZ3Bhc3N3b3Jk
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30024 
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092 
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: authorization-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback-spring.xml

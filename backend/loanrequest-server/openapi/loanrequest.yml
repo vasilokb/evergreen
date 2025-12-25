@@ -1,0 +1,812 @@
+openapi: 3.0.1
+info:
+  title: Loan Request Service API
+  description: API для редактирования данных заявки на кредит. Позволяет обновлять сумму кредита, срок, цель финансирования и обеспечение.
+  version: '1.0'
+servers:
+  - url: http://loanrequest-server.dev.svc.cluster.local:8080
+    description: Внутренний сервис в Kubernetes (dev namespace)
+  - url: http://172.17.1.60:30006
+    description: Внешний доступ через NodePort (для тестирования)
+
+paths:
+  /edit/{requestId}:
+    put:
+      tags:
+        - LoanRequest
+      operationId: editLoanRequest
+      summary: Редактирование данных заявки
+      description: Позволяет сотруднику банка редактировать данные заявки на кредит. Проверяет корректность данных и обновляет запись в базе данных, если данные валидны.
+      parameters:
+        - name: requestId
+          in: path
+          description: Уникальный идентификатор заявки на кредит.
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      requestBody:
+        description: Новые данные заявки для обновления.
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/EditRequestDto'
+        required: true
+      responses:
+        200:
+          description: Успешное обновление заявки.
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/EditResponseDto'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /documents/download:
+    get:
+      tags:
+        - Document
+      operationId: downloadDocument
+      summary: Скачивание документов по заявке
+      description: Позволяет сотруднику банка скачать документы, сформированные по заявке
+      parameters:
+        - name: requestId
+          in: query
+          description: Уникальный идентификатор заявки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        200:
+          description: Успешное скачивание документа
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              example: 'attachment; filename="loan_request_550e8400-e29b-41d4-a716-446655440000.pdf"'
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          description: Документ по указанному requestId не найден
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-error.yml#/components/schemas/DocumentNotFoundErrorDto'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /statuses:
+    get:
+      tags:
+        - Dictionary
+      operationId: getStatuses
+      summary: Получение элементов словаря
+      description: Возвращает либо коллекцию всех элементов словаря, либо один элемент, если указан идентификатор.
+      parameters:
+        - name: statusId
+          in: query
+          description: id статуса
+          required: false
+          schema:
+            type: string
+            pattern: '^\d+$'
+      responses:
+        200:
+          description: Справочник успешно получен.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'loanrequest-models.yml#/components/schemas/LoanStatusDto'
+              example:
+                multipleItems:
+                  value:
+                    - name: "DRAFT"
+                      description: "Черновик документа"
+                    - name: "APPROVED"
+                      description: "Статус одобрения"
+                    - name: "PRELIMINARY_APPROVED"
+                      description: "Предварительное одобрение"
+                singleItem:
+                  value:
+                    - name: "DRAFT"
+                      description: "Черновик документа"
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /dictionary/pledge:
+    get:
+      tags:
+        - Dictionary
+      operationId: getPledge
+      summary: получение элементов справочника обеспечения обязательств
+      description: Возвращает коллекцию всех элементов справочника обеспечения обязательств.
+      responses:
+        200:
+          description: Справочник успешно получен.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'loanrequest-models.yml#/components/schemas/PledgeDto'
+              examples:
+                multipleItems:
+                  value:
+                    - id: 1
+                      name: "guarantee_of_founders"
+                      description: "Поручительство учредителей"
+                    - id: 2
+                      name: "guarantee_of_third_parties"
+                      description: "Поручительство третьих лиц"
+                    - id: 3
+                      name: "real_estate_collateral"
+                      description: "Залог недвижимости"
+                    - id: 4
+                      name: "movable_property_collateral"
+                      description: "Залог движимого имущества"
+                    - id: 5
+                      name: "bank_guarantee"
+                      description: "Банковская гарантия"
+                    - id: 6
+                      name: "insurance_guarantee"
+                      description: "Страховая гарантия"
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /purposes:
+    get:
+      tags:
+        - Dictionary
+      operationId: getPurposes
+      summary: Получение элементов справочника целей финансирования
+      description: Возвращает коллекцию всех элементов справочника целей финансирования.
+      responses:
+        200:
+          description: Справочник успешно получен.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'loanrequest-models.yml#/components/schemas/PurposeDto'
+              examples:
+                multipleItems:
+                  value:
+                    - id: 1
+                      name: "working_capital"
+                      description: "Пополнение оборотных средств"
+                    - id: 2
+                      name: "expansion"
+                      description: "Расширение бизнеса"
+                    - id: 3
+                      name: "refinance"
+                      description: "Рефинансирование"
+                    - id: 4
+                      name: "asset_finance"
+                      description: "Покупка оборудования"
+                    - id: 5
+                      name: "contract_44fz"
+                      description: "Исполнение контракта 44-ФЗ"
+                    - id: 6
+                      name: "contract_223fz"
+                      description: "Исполнение контракта 223-ФЗ"
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /autofill:
+    get:
+      tags:
+        - Client
+      operationId: getClient
+      summary: Автозаполнение полей заявки на кредит
+      description: Загружает данные компании из базы данных для автозаполнения форм.
+      parameters:
+        - name: clientId
+          in: query
+          description: Уникальный идентификатор клиента(юридического лица).
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        200:
+          description: Данные клиента успешно получены.
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/ClientResponseDto'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /search/{requestId}:
+    get:
+      tags:
+        - LoanRequest
+      operationId: getLoanRequest
+      summary: Получение информации о заявке на кредит
+      description: Получает информацию о заявке на кредит ЮЛ для отображения модального окна в карточке клиента
+      parameters:
+        - name: requestId
+          in: path
+          description: Уникальный идентификатор кредитной заявки
+          required: True
+          schema:
+            type: string
+            format: uuid
+            example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+      responses:
+        200:
+          description: Информация о заявке на кредит успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/LoanRequestInfoResponseDto'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /status:
+    get:
+      tags:
+        - LoanRequest
+      operationId: getAllLoanRequestsWithLimits
+      summary: Передача данных по статусу заявки
+      description: Загружает данные компании из базы данных для предоставления таблицы заявки.
+      parameters:
+        - name: clientId
+          in: query
+          required: true
+          description: Уникальный номер клиента (UUID, 36 символов)
+          schema:
+            type: string
+            format: uuid
+            example: "412e8401-e29b-41d4-a476-454400000000"
+        - name: status
+          in: query
+          required: false
+          description: |
+            Активные заявки - Одобрена, Предварительно одобрена, На рассмотрении, На согласовании
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+              - 'DRAFT'
+              - 'APPROVED'
+              - 'PRELIMINARY_APPROVED'
+              - 'REJECTED_BY_BANK_INITIATIVE'
+              - 'REJECTED_BY_CLIENT_INITIATIVE'
+              - 'REJECTED_DUE_TO_EXPIRY'
+              - 'UNDER_REVIEW'
+              - 'UNDER_APPROVAL'
+              - 'CLOSED'
+          style: form
+          explode: true
+      responses:
+        200:
+          description: Данные заявок успешно получены
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "loanrequest-models.yml#/components/schemas/LoanRequestLimitResponseDto"
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - LoanRequestCompensation
+      operationId: cancelStatusChangeByOrchestrator
+      summary: Компенсирующий сценарий "Отмена обновления статуса заявки"
+      description: Возвращает статус заявки к предыдущему значению.
+      parameters:
+        - name: loanRequestId
+          in: query
+          required: true
+          description: Идентификатор заявки на кредит
+          schema:
+            type: string
+            format: uuid
+            example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        - name: status
+          in: query
+          required: true
+          description: |
+            Статус заявки, к которому мы откатываемся
+          schema:
+            type: string
+            enum:
+            - 'DRAFT'
+            - 'APPROVED'
+            - 'PRELIMINARY_APPROVED'
+            - 'REJECTED_BY_BANK_INITIATIVE'
+            - 'REJECTED_BY_CLIENT_INITIATIVE'
+            - 'REJECTED_DUE_TO_EXPIRY'
+            - 'UNDER_REVIEW'
+            - 'UNDER_APPROVAL'
+            - 'CLOSED'
+      responses:
+        200:
+          description: Статус заявки успешно изменен.
+          content:
+            application/json:
+              schema:
+                $ref: "loanrequest-models.yml#/components/schemas/MessageResponseDto"
+              example:
+                message: 'Статус заявки успешно изменен'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /loanrequest:
+    post:
+      tags:
+        - LoanRequest
+      operationId: createLoanRequest
+      summary: Создать заявку на кредит ЮЛ
+      description: Создает новую заявку на кредит
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/LoanRequestDto'
+      responses:
+        201:
+          description: Заявка успешно создана
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Заявка успешно создана"
+        403:
+          description: Нет доступа к созданию заявки
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-error.yml#/components/schemas/ForbiddenErrorDto'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /send/{requestId}:
+    patch:
+      tags:
+        - LoanRequest
+      operationId: sendLoanRequestForReview
+      summary: Отправка заявки на кредит на рассмотрение
+      description: Позволяет сотруднику банка отправить заявку на рассмотрение.
+      parameters:
+        - name: requestId
+          in: path
+          description: Уникальный идентификатор заявки на кредит.
+          required: true
+          schema:
+            type: string
+            format: uuid
+            minimum: 0
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      requestBody:
+        description: Новый статус заявки на кредит.
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/LoanRequestUnderReviewRequestDto'
+      responses:
+        200:
+          description: Статус заявки успешно изменен.
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/LoanRequestUnderReviewResponseDto'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /change-statuses:
+    patch:
+      tags:
+        - LoanRequest
+      operationId: changeStatusesForLoanRequests
+      summary: Изменение статуса заявок.
+      description: Изменяет статусы заявок согласно списку id.
+      requestBody:
+        description: Список id и новый статус.
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/UpdateStatusesRequestDto'
+        required: true
+      responses:
+        200:
+          description: Успешное обновление статусов заявок.
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /change-status:
+    patch:
+      tags:
+        - LoanRequest
+      operationId: changeLoanRequestStatus
+      summary: Изменение статуса заявки сотрудником Банка
+      description: Позволяет сотруднику банка изменить статус заявки.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/ChangeLoanRequestStatusRequestDto'
+      responses:
+        200:
+          description: Статус заявки успешно изменен.
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/MessageResponseDto'
+              example:
+                message: 'Статус заявки успешно изменен'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /status/update: #EP 5.5 по синхронизации БД Лимиты и Заявки в разрезе статусов
+    post:
+      tags:
+        - LoanRequest
+      operationId: updateLoanRequestStatusByOrchestrator
+      summary: Обновляет статус заявки
+      description: Позволяет Orchestrator обновить статус заявки.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/UpdateLoanRequestStatusRequestDto'
+      responses:
+        200:
+          description: Статус заявки успешно изменен.
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/MessageResponseDto'
+              example:
+                message: 'Статус заявки успешно изменен'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /documents/{requestId}:
+    get:
+      tags:
+        - Document
+      operationId: getDocument
+      summary: Просмотр документов
+      description: Загружает данные компании из базы данных для автозаполнения форм.
+      parameters:
+        - name: requestId
+          in: path
+          description: Уникальный идентификатор главной заявки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        200:
+          description: Документы успешно получены.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+                example: request_documents.pdf
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /subrequest/autofill/{requestId}:
+    get:
+      tags:
+        - Client
+      operationId: getClientWithLimit
+      summary: Автозаполнение полей дочерней заявки
+      parameters:
+        - name: requestId
+          in: path
+          description: Уникальный идентификатор кредитной заявки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      responses:
+        200:
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/ClientLimitResponseDto'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /{requestId}:
+    patch:
+      tags:
+        - LoanRequest
+      summary: Удаление заявки в статусе "Черновик"
+      description: Позволяет авторизованному пользователю удалить заявку в статусе "Черновик"
+      operationId: changeRequestStatusToDeleted
+      parameters:
+        - name: requestId
+          in: path
+          description: Уникальный идентификатор заявки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '77eca8d2-ae17-47d4-95ad-092e1d61faf8'
+      responses:
+        200:
+          description: Заявка успешна удалена
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/MessageResponseDto'
+              example:
+                message: 'Заявка успешна удалена'
+        400:
+          description: Некорректный запрос
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-error.yml#/components/schemas/InvalidDraftStatusErrorDto'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  #Kafka - пока URL под вопросом, позже нужно актуализировать под описание аналитиков
+  /system/update-status:
+    post:
+      tags:
+        - LoanRequest
+      summary: Kafka 5.3.1. Отправка сообщения об изменении статуса кредитной заявки на "Предварительно одобрена" (продюсер) из MS LoanRequest в Kafka
+      description: Отправляет сообщение об изменении статуса кредитной заявки на "Предварительно одобрена"
+      operationId: sendKafkaMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/LimitStatusPreliminaryApprovedRequestDto'
+      responses:
+        201:
+          description: Информация отправлена
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  #Kafka - URL написала на своё усмотрение
+  /system/rejected-status:
+    post:
+      tags:
+        - LoanRequest
+      summary: Kafka 4.1 Отправка сообщения об изменении статуса кредитной заявки на "Отказ по инициативе Банка" из MS LoanRequest в Kafka
+      description: Отправляет сообщение об изменении статуса кредитной заявки на "Отказ по инициативе Банка"
+      operationId: sendRejectedMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/RequestStatusRejectedDto'
+      responses:
+        201:
+          description: Информация отправлена
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /subrequest:
+    post:
+      tags:
+        - LoanRequest
+      summary: EP 4.1.2 Создание и подтверждение заявки в рамках одобренного лимита
+      operationId: createAndApproveSubRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/SubRequestDto'
+      responses:
+        201:
+          description: Заявка успешно создана
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/MessageResponseDto'
+              example:
+                message: "Ваша заявка успешно создана"
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /subrequest/{subRequestId}:
+    delete:
+      tags:
+        - LoanRequestCompensation
+      operationId: cancelSubRequestCreateByOrchestrator
+      summary: EP 1.2.1 Компенсирующий сценарий "Отмена заявки в рамках одобренного лимита"
+      description: Удаляет созданную дочернюю заявку на кредит.
+      parameters:
+        - name: subRequestId
+          in: path
+          required: true
+          description: Идентификатор дочерней заявки
+          schema:
+            type: string
+            minLength: 36
+            maxLength: 36
+            pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+            example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+      responses:
+        200:
+          description: Дочерняя заявка успешно отменена.
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/MessageResponseDto'
+              example:
+                message: 'Статус заявки успешно изменен'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /request_data_message:
+    post:
+      tags:
+        - LoanRequest
+      operationId: getLoanRequestInfoByIds
+      summary: Получение информации о заявке на кредит для сообщения в кафке
+      description: Получает информацию о заявке на кредит для заполнения body сообщения кафки
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+                format: uuid
+      responses:
+        200:
+          description: Информация о заявках на кредит успешно получена
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: 'loanrequest-models.yml#/components/schemas/LoanRequestMessageInfoResponseDto'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+
+  /request_data_client:
+    post:
+      tags:
+        - Client
+      summary: EP 6.12. Получение e-mail через оркестратор для Kafka (получение clientId по SubRequestId)
+      description: Получает subRequestId из оркестратора и возвращает clientId - для получения контантных данных в MS Client
+      operationId: getClientIdBySubRequestId
+      parameters:
+        - name: X-Request-ID
+          in: header
+          description: Уникальный идентификатор запроса, используется для идемпотентности и трассировки
+          required: true
+          schema:
+            type: string
+            format: uuid
+            example: '123e4567-e89b-12d3-a456-426614174000'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'loanrequest-models.yml#/components/schemas/SubRequestIdDto'
+      responses:
+        200:
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/ClientIdDto'
+        400:
+          $ref: 'loanrequest-error.yml#/components/responses/BadRequest'
+        404:
+          $ref: 'loanrequest-error.yml#/components/responses/NotFound'
+        500:
+          $ref: 'loanrequest-error.yml#/components/responses/InternalServerError'
+
+  /data_sub_request/{requestId}:
+    get:
+      tags:
+        - LoanRequest
+      operationId: getSubRequests
+      summary: Отображение дочерних заявок
+      description: Возвращает список дочерних заявок по ID заявки
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          description: ID родительской заявки
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: Список дочерних заявок успешно получен.
+          content:
+            application/json:
+              schema:
+                $ref: 'loanrequest-models.yml#/components/schemas/SubRequestsResponseDto'
+        400:
+          $ref: 'loanrequest-error.yml#/components/schemas/BadRequestErrorDto'
+        404:
+          $ref: 'loanrequest-error.yml#/components/schemas/NotFoundErrorDto'
+        500:
+          $ref: 'loanrequest-error.yml#/components/schemas/InternalServerErrorDto'
+        504:
+          description: Время ожидания истекло. Повторите попытку позже

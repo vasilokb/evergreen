@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-employee-position-relation
+      author: Dmitry Pavlukov
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: position_id
+            baseTableName: employee
+            referencedColumnNames: id
+            referencedTableName: position
+            constraintName: fk_employee_position_id

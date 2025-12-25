@@ -1,0 +1,118 @@
+server:
+  port: ${CURRENT_ACCOUNT_SERVER_PORT:8080}
+spring:
+  application:
+    name: currentaccount-server
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+    cloud:
+      kubernetes:
+        loadbalancer:
+          mode: service
+        discovery:
+          enabled: true
+        reload:
+          enabled: true
+  orchestrator:
+    endpoints:
+      channel-notification: "/api/v1.0/orchestrator/channel_notification"
+
+feign:
+  clients:
+    employee-service:
+      name: employee-service
+
+  messages:
+    basename: messages/messages
+    encoding: UTF-8
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none  # В зависимости от потребностей
+    show-sql: true  # Для отображения SQL-запросов
+
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    driver-class-name: org.postgresql.Driver
+
+kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+  headers:
+    service-source: Ms CurrentAccount
+  producer:
+    retries: 3
+    retry-backoff-ms: 1000
+    retry-backoff-max-ms: 4000
+    delivery-timeout-ms: 8000
+    request-timeout-ms: 3000
+    key-serializer: org.apache.kafka.common.serialization.StringSerializer
+    value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    acks: all
+    enable-idempotence: true
+  topics:
+    auto-create: false
+    current-account-status-waiting:
+      name: current-account.status.pending
+      partitions: 1
+    current-account-status-active:
+      name: current-account.status.active
+      partitions: 1
+    current-account-status-under-review:
+      name: current-account.status.under-review
+      partitions: 1
+    current-account-status-blocked:
+      name: current-account.status.blocked
+      partitions: 1
+    current-account-status-closed:
+      name: current-account.status.closed
+      partitions: 1
+    payment-transfer-completed:
+      name: payment.transfer.completed
+      partitions: 1
+    current-account-delete-accept:
+      name: account.delete-accept
+      partitions: 1
+
+
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: TRACE
+    org:
+      springframework:
+        orm:
+          jpa: TRACE
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: TRACE
+    org.springframework.kafka: DEBUG
+    org.apache.kafka: INFO
+
+service:
+  base-url: "/api/v1.0/currentaccount-service"
+
+app:
+  kafka-outbox:
+    delay-ms: 10000
+    events-per-work: 100
+    initial-delay-ms: 5000
+
+management:
+  endpoints.web.exposure.include: [health, prometheus]
+  metrics.distribution.percentiles-histogram:
+    "[http.server.requests]": true

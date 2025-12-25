@@ -1,0 +1,16 @@
+volumes:
+  postgres:
+
+services:
+  postgres:
+    image: postgres:13-alpine
+    container_name: doc_storage_service
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: doc_storage_service_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    restart: unless-stopped

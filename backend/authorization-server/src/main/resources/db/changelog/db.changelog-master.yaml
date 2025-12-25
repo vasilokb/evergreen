@@ -1,0 +1,60 @@
+databaseChangeLog:
+  # Создаём таблицы
+  - include:
+      file: db/changelog/init/table/account.yaml
+  - include:
+      file: db/changelog/init/table/account_role.yaml
+  - include:
+      file: db/changelog/init/table/account_status.yaml
+  - include:
+      file: db/changelog/init/table/auth_source.yaml
+  - include:
+      file: db/changelog/init/table/employee.yaml
+  - include:
+      file: db/changelog/init/table/employee_photos.yaml
+  - include:
+      file: db/changelog/init/table/login_attempt.yaml
+  - include:
+      file: db/changelog/init/table/passport.yaml
+  - include:
+      file: db/changelog/init/table/position.yaml
+  - include:
+      file: db/changelog/init/table/reset_code.yaml
+  - include:
+      file: db/changelog/init/table/revoked_token.yaml
+  - include:
+      file: db/changelog/init/table/role.yaml
+  - include:
+      file: db/changelog/init/table/password_history.yaml
+
+  # Устанавшиваем связи между таблицами
+  - include:
+      file: db/changelog/init/relation/account_role-account.yaml
+  - include:
+      file: db/changelog/init/relation/account_role-role.yaml
+  - include:
+      file: db/changelog/init/relation/employee-account.yaml
+  - include:
+      file: db/changelog/init/relation/employee-manager.yaml
+  - include:
+      file: db/changelog/init/relation/employee_photo-employee.yaml
+  - include:
+      file: db/changelog/init/relation/employee-position.yaml
+  - include:
+      file: db/changelog/init/relation/login_attempt-account.yaml
+  - include:
+      file: db/changelog/init/relation/login_attempt-auth_source.yaml
+  - include:
+      file: db/changelog/init/relation/passport_employee.yaml
+  - include:
+      file: db/changelog/init/relation/password_history-account.yaml
+
+  # Изменения
+  - include:
+      file: db/changelog/init/updates/table/delete_value_to_login_attempt.yaml
+  - include:
+      file: db/changelog/init/updates/table/add_columns_to_auth_source.yaml
+  - include:
+      file: db/changelog/init/updates/table/update_column_password.yaml
+  - include:
+      file: db/changelog/init/updates/table/add_audit_to_account_role.yaml

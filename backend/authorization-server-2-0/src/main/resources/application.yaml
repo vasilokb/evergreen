@@ -1,0 +1,115 @@
+server:
+  port: ${AUTHORIZATION_SERVER_PORT:8080}
+
+spring:
+  application:
+    name: authorization-server
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka-0.kafka.dev.svc.cluster.local:9092}
+      properties:
+        max.block.ms: ${CONNECTION_TIMEOUT:30000}
+        retry.backoff.ms: 1000
+        acks: all
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+    properties:
+      auto.create.topics.enable: true
+      retention.ms: 604800000
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 3000
+      maximum-pool-size: 10
+      idle-timeout: 600000
+      validation-timeout: 5000
+      leak-detection-threshold: 2000
+      connection-test-query: SELECT 1
+      initialization-fail-timeout: 30000
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    contexts: dev
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+  servlet:
+    multipart:
+      max-request-size: 10MB
+      max-file-size: 10MB
+
+logging:
+  level:
+    org.springframework.transaction: INFO
+    org.springframework.transaction.interceptor: INFO
+    org.springframework.orm.jpa: INFO
+    org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+
+notification:
+  kafka:
+    service-source: MS Authorization
+    topics:
+      passwordReset: PasswordResetPayload
+      passwordUpdate: PasswordUpdatePayload
+      testNewAuthDeviceId: NewAuthDeviceIdMessage
+      testNewAuthIp: NewAuthIpMessage
+      passwordUpdateByAdmin: PasswordUpdateByAdminPayload
+
+api:
+  prefix: /api/auth
+
+springdoc:
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui
+
+auth:
+  max-failed-attempts: 5
+  failed-attempts-lifetime: 10
+
+jwt:
+  secret: ${JWT_SECRET:your-secret-key}
+  access-token-expiration: 300
+  refresh-token-expiration: 432000
+
+reset-code:
+  length: 6
+  expiration: 1800
+
+cookie:
+  path: /evergreen.ru
+  access-token-max-age: 300
+  refresh-token-max-age: 432000
+  secure: true
+  httpOnly: true
+  sameSite: Lax
+
+cors:
+  allowed-origins:
+    - "http://172.17.1.117:30010"
+    - "http://localhost:*"
+
+argon2-hash:
+  type: id
+  memory: 65536
+  iterations: 3
+  parallelism: 2
+  hash-length: 32
+  salt-length: 16

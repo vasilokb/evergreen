@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.serviceName }}-fluent-bit-config
+  namespace: {{ .Values.namespace }}
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+        Flush        1
+        Log_Level    info
+        Parsers_File parsers.conf
+
+    [INPUT]
+        Name              tail
+        Path              /logs/{{ .Values.serviceName }}.log
+        Parser            client_server_logback
+        Tag               client-server
+        DB                /logs/{{ .Values.serviceName }}-tail.db
+        Mem_Buf_Limit     5MB
+
+
+    [FILTER]
+        Name              record_modifier
+        Match             client-server
+        Record            namespace {{ .Values.namespace }}
+
+
+    [OUTPUT]
+        Name              es
+        Match             client-server
+        Host              ${FLUENT_ELASTICSEARCH_HOST}
+        Port              ${FLUENT_ELASTICSEARCH_PORT}
+        Index             client-server-logs-{{ .Values.namespace }}
+        Suppress_Type_Name On
+        Retry_Limit       False
+        Replace_Dots      On
+        Buffer_Size       1MB
+
+  parsers.conf: |
+    [PARSER]
+        Name              client_server_logback
+        Format            regex
+        Regex             ^(?<time>[^ ]+ [^ ]+) (?<level>[^ ]+) \[(?<thread>[^]]*)\] (?<logger>[^ ]+) : (?<message>.+)$
+        Time_Key          time
+        Time_Format       %Y-%m-%dT%H:%M:%S.%L%z

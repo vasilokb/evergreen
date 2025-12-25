@@ -1,0 +1,86 @@
+databaseChangeLog:
+  - changeSet:
+      id: insert-table-status
+      author: Alex Grigorev
+      changes:
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: DRAFT
+              - column:
+                  name: description
+                  value: Черновик
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: APPROVED
+              - column:
+                  name: description
+                  value: Одобрена
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: PRELIMINARY_APPROVED
+              - column:
+                  name: description
+                  value: Предварительно одобрена
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: REJECTED_BY_BANK_INITIATIVE
+              - column:
+                  name: description
+                  value: Отказ по инициативе банка
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: REJECTED_BY_CLIENT_INITIATIVE
+              - column:
+                  name: description
+                  value: Отказ по инициативе клиента
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: REJECTED_DUE_TO_EXPIRY
+              - column:
+                  name: description
+                  value: Отказ по истечению срока действия
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: UNDER_REVIEW
+              - column:
+                  name: description
+                  value: На рассмотрении
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: UNDER_APPROVAL
+              - column:
+                  name: description
+                  value: На согласовании
+        - insert:
+            tableName: status
+            columns:
+              - column:
+                  name: name
+                  value: CLOSED
+              - column:
+                  name: description
+                  value: Закрыта

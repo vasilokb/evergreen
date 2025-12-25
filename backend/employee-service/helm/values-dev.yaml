@@ -1,0 +1,19 @@
+image:
+  tag: dev
+
+service:
+  nodePort: 30125
+
+namespace: dev
+
+mongo:
+  host: mongo
+  port: "27017"
+  db:
+  user:
+  password:
+
+postgres:
+  db:
+  user:
+  password:

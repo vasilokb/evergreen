@@ -1,0 +1,43 @@
+server:
+  port: 8081
+
+spring:
+
+  liquibase:
+    enabled: true
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    url: jdbc:postgresql://localhost:5432/limit_server_db
+    user: postgres
+    password: postgres
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/limit_server_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      auto-create: true
+      properties:
+        replication.factor: 1
+        num.partitions: 1
+
+schedulerDate:
+  interval-in-cron: "0 */5 * * * *"
+  expiration-check: "0/30 * * * * ?"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - prometheus
+          - health
+          - info
+          - liquibase
+          - metrics
+          - loggers
+          - logfile
+

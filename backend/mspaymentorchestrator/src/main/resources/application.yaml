@@ -1,0 +1,80 @@
+server:
+  port: ${PAYMENT_ORCHESTRATOR_SERVER_PORT:8080}
+
+spring:
+  application:
+    name: paymentorchestrator-sever
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+
+  cloud:
+    kubernetes:
+      loadbalancer:
+        mode: service
+      discovery:
+        enabled: true
+      reload:
+        enabled: true
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:db/changelog/master.yaml
+    driver-class-name: org.postgresql.Driver
+
+springdoc:
+  show-actuator: true #??????? ??????????? ?????????? actuator ? swagger-ui
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      access: read_only
+    info:
+      access: read_only
+    metrics:
+      access: read_only
+    prometheus:
+      access: read_only
+  metrics:
+    enable:
+      system.cpu.usage: true
+      http.server.requests: true
+      jvm.memory.used: true
+      jvm.memory.max: true
+      logback.events: true
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: TRACE
+    org:
+      springframework:
+        orm:
+          jpa: TRACE
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: TRACE
+    org.springframework.kafka: DEBUG
+    org.apache.kafka: INFO

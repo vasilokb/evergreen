@@ -1,0 +1,79 @@
+components:
+  schemas:
+    ErrorDto:
+      title: ErrorDto
+      description: Схема для всех ответов с ошибками.
+      type: object
+      properties:
+        message:
+          title: message
+          description: Описание ошибки
+          type: string
+          readOnly: true
+
+    ErrorConflictDto:
+      title: Error
+      description: Схема ответов которая отдает статус и сообщение.
+      type: object
+      properties:
+        status:
+          title: status
+          description: Статус клиента
+          type: string
+          readOnly: true
+        message:
+          title: message
+          description: Описание ошибки
+          type: string
+          readOnly: true
+      required:
+        - status
+        - message
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Некорректный запрос. Проверьте параметры"
+
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Сервер не может найти данные согласно запросу"
+
+    InternalServerError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Ошибка сервера. Повторите попытку позже"
+
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            oneOf:
+             - $ref: '#/components/schemas/ErrorConflictDto'
+             - $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Закрытие счета невозможно. Наличие средств на счете"
+
+    GatewayTimeOut:
+      description: Gateway Timeout
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Время ожидания истекло. Повторите попытку позже"

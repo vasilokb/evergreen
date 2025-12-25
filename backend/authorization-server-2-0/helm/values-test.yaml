@@ -1,0 +1,46 @@
+serviceName: authorization-server-2-0
+namespace: test
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/authorization-server-2-0/authorization-server-2-0
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: authorization-2-0-config
+secretName: authorization-2-0-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "300m"
+    memory: "256Mi"
+  limits:
+    cpu: "800m"
+    memory: "512Mi"
+fluentBitResources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "256Mi"
+postgres:
+  configMapName: postgresql-config
+  db: ""                    # УБРАТЬ base64 значение, оставить пустую строку
+  user: ""                  # УБРАТЬ base64 значение, оставить пустую строку
+  password: ""              # УБРАТЬ base64 значение, оставить пустую строку
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30026
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: authorization-2.0-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

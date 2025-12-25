@@ -1,0 +1,252 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1.0-create-table-bank_account
+      author: Denis Karpenko
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: bank_account
+      changes:
+        - createTable:
+            tableName: bank_account
+            remarks: Таблица содержит информацию о расчетном счете
+            columns:
+              - column:
+                  name: curr_acc_id
+                  type: uuid
+                  remarks: Уникальный идентификатор расчетного счета
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_bank_account
+                    nullable: false
+              - column:
+                  name: client_id
+                  type: uuid
+                  remarks: Уникальный идентификатор клиента
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code_currency
+                  type: char(3)
+                  remarks: Трехбуквенный код (стандарт ISO 4217)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: bank_details_id
+                  type: uuid
+                  remarks: Уникальный идентификатор реквизитов банка
+                  constraints:
+                    nullable: false
+              - column:
+                  name: account_number
+                  type: varchar(20)
+                  remarks: Номер банковского счета
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: open_date
+                  type: timestamptz
+                  remarks: Дата открытия счета
+                  constraints:
+                    nullable: false
+              - column:
+                  name: close_date
+                  type: timestamptz
+                  remarks: Дата закрытия счета
+              - column:
+                  name: balance
+                  type: decimal(15,2)
+                  remarks: Текущий остаток на расчетном счете
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type_account
+                  type: varchar(25)
+                  remarks: Тип счета
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(21)
+                  remarks: Статус расчетного счета
+                  constraints:
+                    nullable: false
+              - column:
+                  name: main_account
+                  type: boolean
+                  remarks: Основной счёт
+                  constraints:
+                    nullable: false
+              - column:
+                  name: service_fee_percent
+                  type: decimal(5,2)
+                  remarks: Компенсация за обслуживание
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: bank_account
+            baseColumnNames: client_id
+            constraintName: fk_bank_account_client_account
+            referencedTableName: client_account
+            referencedColumnNames: client_id
+        - addForeignKeyConstraint:
+            baseTableName: bank_account
+            baseColumnNames: code_currency
+            constraintName: fk_bank_account_currency
+            referencedTableName: currency
+            referencedColumnNames: code_currency
+        - addForeignKeyConstraint:
+            baseTableName: bank_account
+            baseColumnNames: bank_details_id
+            constraintName: fk_bank_account_bank_details
+            referencedTableName: bank_details
+            referencedColumnNames: bank_details_id
+        - sql:
+            sql: "ALTER TABLE bank_account 
+                        ADD CONSTRAINT chk_account_number_d_and_length CHECK (account_number ~ '^[0-9]{20}$'),
+                        ADD CONSTRAINT chk_open_date CHECK (close_date IS NULL OR open_date <= close_date),
+                        ADD CONSTRAINT chk_close_date CHECK (close_date IS NULL OR close_date >= open_date),
+                        ADD CONSTRAINT chk_balance CHECK (balance >= 0),
+                        ADD CONSTRAINT chk_service_fee_percent CHECK (service_fee_percent >=0);"
+  - changeSet:
+      id: v0.1.1-add_sequence_account_seq
+      author: Vlad Pantaliychuk
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            sequenceExists:
+              schemaName: public
+              sequenceName: account_seq
+      changes:
+        - createSequence:
+            sequenceName: account_seq
+            startValue: 0
+            incrementBy: 1
+            minValue: 0
+            maxValue: 9999999
+            cycle: true
+
+  - changeSet:
+      id: v0.1.2-drop_all_constraints
+      author: Vlad Pantaliychuk
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: bank_account
+      changes:
+        - sql:
+            sql: "ALTER TABLE bank_account 
+                        DROP CONSTRAINT IF EXISTS chk_account_number_d_and_length,
+                        DROP CONSTRAINT IF EXISTS chk_open_date,
+                        DROP CONSTRAINT IF EXISTS chk_close_date,
+                        DROP CONSTRAINT IF EXISTS chk_balance,
+                        DROP CONSTRAINT IF EXISTS chk_service_fee_percent;"
+
+  - changeSet:
+      id: v0.1.3-add-closure-reason-id
+      author: Vasiliy Fradkin
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: bank_account
+        - not:
+            columnExists:
+              schemaName: public
+              tableName: bank_account
+              columnName: closure_reason_id
+      changes:
+        - addColumn:
+            tableName: bank_account
+            columns:
+              - column:
+                  name: closure_reason_id
+                  type: INT
+                  remarks: Идентификатор причины закрытия счета
+                  constraints:
+                    nullable: true
+
+        - sql:
+            sql: "COMMENT ON COLUMN bank_account.closure_reason_id IS 
+            'Идентификатор причины закрытия счета (FK будет добавлен позже)';"
+
+  - changeSet:
+      id: v0.1.4-add-debt
+      author: Vladislav Kovalevski
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: bank_account
+        - not:
+            columnExists:
+              schemaName: public
+              tableName: bank_account
+              columnName: debt
+      changes:
+        - addColumn:
+            tableName: bank_account
+            columns:
+              - column:
+                  name: debt
+                  type: boolean
+                  remarks: Задолженность
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: v0.1.5-alter-table-bank-account
+      author: Darafeyeu Pavel
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            schemaName: public
+            tableName: bank_account
+        - not:
+            columnExists:
+              schemaName: public
+              tableName: bank_account
+              columnName: commission_repayment_date
+      changes:
+        - addColumn:
+            tableName: bank_account
+            columns:
+              - column:
+                  name: commission_repayment_date
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: v0.1.6-add-fk-closure-reason
+      author: Darafeyeu Pavel
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: bank_account
+        - columnExists:
+            tableName: bank_account
+            columnName: closure_reason_id
+        - tableExists:
+            tableName: closure_reason
+        - columnExists:
+            tableName: closure_reason
+            columnName: id
+        - sqlCheck:
+            expectedResult: 0
+            sql: >
+              SELECT COUNT(*) FROM information_schema.table_constraints
+              WHERE constraint_type = 'FOREIGN KEY'
+                AND table_name = 'bank_account'
+                AND constraint_name = 'fk_bank_account_closure_reason';
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: bank_account
+            baseColumnNames: closure_reason_id
+            referencedTableName: closure_reason
+            referencedColumnNames: id
+            constraintName: fk_bank_account_closure_reason
+        - sql:
+            sql: "COMMENT ON COLUMN bank_account.closure_reason_id IS NULL;"

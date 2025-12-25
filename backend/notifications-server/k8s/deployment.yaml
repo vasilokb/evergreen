@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifications-server
+  namespace: test
+  labels:
+    app: notifications-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notifications-server
+  template:
+    metadata:
+      labels:
+        app: notifications-server
+    spec:
+      containers:
+        - name: notifications-server
+          image: cr.yandex/crpqhm9qhte79o09rkl7/notifications-server/notifications-server:develop
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          imagePullPolicy: Always
+          terminationMessagePath: /test/termination-log
+          terminationMessagePolicy: File
+          resources: {}
+          env:
+            - name: NOTIFICATIONS_SERVER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: notifications-config
+                  key: NOTIFICATIONS_SERVER_PORT
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: postgresql-config
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: postgresql-config
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: notifications-postgres-secret
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: notifications-postgres-secret
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: notifications-postgres-secret
+                  key: POSTGRES_PASSWORD
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: yandex
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 25%

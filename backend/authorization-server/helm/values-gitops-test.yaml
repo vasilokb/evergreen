@@ -1,0 +1,82 @@
+serviceName: authorization-server
+namespace: test
+tier: backend
+owner: Mikhail
+replicaCount: 1
+revisionHistoryLimit: 3
+serviceAccountName: default
+strategy:
+  type: Recreate
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/authorization-server/authorization-server
+  tag: test
+  digest: ""
+
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: authorization-config
+secretName: authorization-postgres-secret
+imagePullSecret: yandex
+resources:
+  requests:
+    cpu: "300m"
+    memory: "1Gi"
+  limits:
+    cpu: "900m"
+    memory: "4Gi"
+
+# Fluent Bit был отключён — ранее использовался для логирования
+# fluentBitResources:
+#   requests:
+#     cpu: "50m"
+#     memory: "64Mi"
+#   limits:
+#     cpu: "200m"
+#     memory: "256Mi"
+
+probes:
+  liveness:
+    httpGet:
+      path: /api/auth/health
+      port: 8080
+    initialDelaySeconds: 60
+    periodSeconds: 15
+    timeoutSeconds: 10
+    failureThreshold: 10
+  readiness:
+    httpGet:
+      path: /api/auth/health
+      port: 8080
+    initialDelaySeconds: 45
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 5
+
+# podAnnotations:
+#   vault.hashicorp.com/agent-inject: "true"
+#   vault.hashicorp.com/role: "authorization-server"
+#   vault.hashicorp.com/agent-inject-secret-postgres: "secret/data/authorization-postgres"
+
+postgres:
+  configMapName: postgresql-config
+  db: YXV0aG9yaXphdGlvbl9kYg==
+  user: YXV0aG9yaXphdGlvbl91c2Vy
+  password: c2VjdXJlX3Bhc3N3b3JkMTIz
+
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30011
+  digest: ""
+kafka:
+  bootstrapServers: kafka-0.kafka.test.svc.cluster.local:9092 
+
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: authorization-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback-spring.xml

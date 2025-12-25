@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-employee_photo-table
+      author: Chakhlova Elena
+      changes:
+        - createTable:
+            tableName: employee_photos
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_employee_photos_id
+                    nullable: false
+              - column:
+                  name: employee_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: filename
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content_type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: photo_data
+                  type: bytea
+                  constraints:
+                    nullable: false
+              - column:
+                  name: uploaded_at
+                  type: timestamp
+                  constraints:
+                    nullable: false

@@ -1,0 +1,9 @@
+
+include:
+  - project: "Laboratory/Evergreen/CICD_TEMPLATES"
+    ref: test
+    file:
+      - "Templates/base-service-template.yml"
+
+variables:
+  APP_NAME: "loandeal-server"

@@ -1,0 +1,32 @@
+serviceName: mspaymentorchestrator
+namespace: dev
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/mspaymentorchestrator/mspaymentorchestrator
+  tag: develop
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: mspaymentorchestrator-config
+secretName: mspaymentorchestrator-postgres-secret
+imagePullSecret: yandex
+postgres:
+  configMapName: postgresql-config
+  db: bXNwYXltZW50b3JoZXN0cmF0b3JfZGIK  # (декодировано: mspaymentorchestrator_db)
+  user: bXNwYXltZW50b3JoZXN0cmF0b3JfdXNlcgo=  # (декодировано: mspaymentorchestrator_user)
+  password: c2VjdXJlX3Bhc3N3b3JkMTIzCg==  # (декодировано: secure_password123)
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30028
+kafka:
+  bootstrapServers: kafka-0.kafka.dev.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: mspaymentorchestrator-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

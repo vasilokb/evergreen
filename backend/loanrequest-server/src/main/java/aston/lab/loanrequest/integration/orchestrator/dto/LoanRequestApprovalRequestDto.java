@@ -1,0 +1,12 @@
+package aston.lab.loanrequest.integration.orchestrator.dto;
+
+import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class LoanRequestApprovalRequestDto {
+
+    private UUID loanRequestId;
+}

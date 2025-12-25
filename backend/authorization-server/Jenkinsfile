@@ -1,0 +1,44 @@
+@Library('devopsrepo') _
+node {
+    stage('Checkout') {
+        checkout scm
+    }
+
+    try {
+        stage('Run All in Docker') {
+            // Тесты и анализ в контейнере Gradle
+            docker.image('gradle:8.11.1-jdk17').inside(
+                "-u 0:0 " +                            // запуск под root для возможности chmod
+                "-v /var/run/docker.sock:/var/run/docker.sock " + // доступ к Docker на хосте
+                "-v ${env.WORKSPACE}:/app -w /app"
+            ) {
+                echo "Preparing environment..."
+                sh 'chmod +x gradlew'
+
+                echo "Running TestContainers tests..."
+                testTestcontainers(coverage: 40)
+
+                echo "Running Jacoco coverage..."
+                testJacoco(coverage: 40)
+
+                echo "Running Sonar analysis..."
+                testSonar(projectPrefix: 'authorization-server', qualityGateWait: 'false')
+            }
+        }
+
+        // Сборка Docker образа через Kaniko на Jenkins агенте
+        stage('Build Docker Image') {
+            echo "Building Docker image with Kaniko..."
+            kanikoBuild(
+                serviceName: 'authorization-server',
+                repository: 'cr.yandex/crpqhm9qhte79o09rkl7/authorization-server/authorization-server',
+                tag: env.BRANCH_NAME
+            )
+        }
+
+    } catch (Exception e) {
+        echo "Error occurred: ${e.message}"
+        currentBuild.result = 'FAILURE'
+        throw e
+    }
+}

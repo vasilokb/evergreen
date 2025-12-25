@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-reset_code-table
+      author: Dmitry Pavlukov
+      changes:
+        - createTable:
+            tableName: reset_code
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_reset_code_id
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expired_at
+                  type: timestamp
+                  constraints:
+                    nullable: false

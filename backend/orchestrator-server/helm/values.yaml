@@ -1,0 +1,21 @@
+serviceName: orchestrator-server
+namespace: dev
+replicaCount: 1
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/orchestrator-server/orchestrator-server
+  tag: develop
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: orchestrator-config
+secretName: orchestrator-postgres-secret
+imagePullSecret: yandex
+postgres:
+  configMapName: postgresql-config
+  db: b3JjaGVzdHJhdG9yX2Ri  # (декодировано: orchestrator_db)
+  user: b3JjaGVzdHJhdG9yX3VzZXI=  # (декодировано: orchestrator_user)
+  password: c2VjdXJlX3Bhc3N3b3JkMTIz  # (декодировано: secure_password123)
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30018

@@ -1,0 +1,33 @@
+services:
+  loanrequest-server:
+    image: cr.yandex/crpqhm9qhte79o09rkl7/loanrequest-server/loanrequest-server:test
+    container_name: loanrequest-server
+    ports:
+      - "30016:8080"
+    volumes:
+      - /home/gitlab-runner/.docker/config.json:/root/.docker/config.json  # Подхватывает yandex secrets
+
+    environment:
+      - LOAN_REQUEST_SERVICE_PORT=8080
+      - POSTGRES_HOST=postgresql
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${PG_LOANREQUEST_DB_USER}
+      - POSTGRES_PASSWORD=${PG_LOANREQUEST_DB_PASSWORD}
+      - POSTGRES_DB=${PG_LOANREQUEST_DB_NAME}
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    networks:
+      - kafka-net
+      - dbnet
+    restart: always
+
+
+networks:
+  kafka-net:
+    driver: bridge
+    name: kafka-net
+  dbnet:
+    driver: bridge
+    name: dbnet
+
+
+

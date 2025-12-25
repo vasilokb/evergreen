@@ -1,0 +1,79 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-audit-log
+      author: Rodionova Alexandra
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: audit_log
+      changes:
+        - createTable:
+            tableName: audit_log
+            remarks: Таблица аудита действий с документами
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValue: gen_random_uuid()
+                  remarks: Уникальный идентификатор записи аудита
+              - column:
+                  name: document_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: Ссылка на документ
+              - column:
+                  name: actor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                  remarks: ID пользователя из микросервиса Employee/Clients
+              - column:
+                  name: actor_type
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Тип пользователя (полиморфная ссылка)
+              - column:
+                  name: action
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Действие с документом
+              - column:
+                  name: details
+                  type: jsonb
+                  remarks: Детали действия в формате JSON
+              - column:
+                  name: timestamp
+                  type: timestamp with time zone
+                  defaultValue: now()
+                  constraints:
+                    nullable: false
+                  remarks: Дата/время действия (ISO 8601)
+              - column:
+                  name: actor_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Человекочитаемое имя сотрудника или клиента, сохраненное на момент события.
+
+        - addForeignKeyConstraint:
+            baseTableName: audit_log
+            baseColumnNames: document_id
+            referencedTableName: documents
+            referencedColumnNames: id
+            constraintName: fk_audit_log_document
+            onDelete: CASCADE
+            onUpdate: CASCADE
+            validate: true
+
+        - sql:
+            sql: ALTER TABLE audit_log ADD CONSTRAINT chk_audit_log_action CHECK (action IN ('CREATE','UPDATE','DELETE','VIEW','DOWNLOAD'));
+            dbms: postgresql
+            remarks: Контроль допустимых значений действий

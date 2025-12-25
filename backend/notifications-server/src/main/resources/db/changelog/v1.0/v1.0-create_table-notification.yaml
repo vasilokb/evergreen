@@ -1,0 +1,73 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: v1.0-create_table-notification
+      author: Aleksandr Grigorev
+      preConditions:
+        - onFail: MARK_RAN
+          and:
+            - not:
+                tableExists:
+                  schemaName: public
+                  tableName: notification
+            - tableExists:
+                schemaName: public
+                tableName: template
+      changes:
+        - createTable:
+            tableName: notification
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_time_sent
+                  type: TIMESTAMP
+              - column:
+                  name: data_time_create
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: recipient
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone_number
+                  type: VARCHAR(20)
+              - column:
+                  name: service_source
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kafka_body
+                  type: JSONB
+                  constraints:
+                    nullable: false
+              - column:
+                  name: template_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: notification
+            baseColumnNames: template_id
+            constraintName: fk_notification_template
+            referencedTableName: template
+            referencedColumnNames: id
+            onDelete: CASCADE

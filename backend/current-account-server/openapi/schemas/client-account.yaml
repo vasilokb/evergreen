@@ -1,0 +1,25 @@
+components:
+  schemas:
+
+    ClientId:
+      description: Уникальный идентификатор клиента
+      type: string
+      format: uuid
+      example: "550e8400-e29b-41d4-a716-446655440000"
+
+    NameClient:
+      description: Наименование клиента
+      type: string
+      example: "ООО Ромашка"
+
+    InnClient:
+      description: ИНН клиента (10 или 12 цифр)
+      type: string
+      pattern: "^(\\d{10}|\\d{12})$"
+      example: "7701234567"
+
+    OgrnClient:
+      description: Основной государственный регистрационный номер (ОГРН) клиента
+      type: string
+      pattern: "^(\\d{13}|\\d{15})$"
+      example: '1234567890123'

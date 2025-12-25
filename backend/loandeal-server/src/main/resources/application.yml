@@ -1,0 +1,61 @@
+server:
+  port: ${LOAN_DEAL_SERVER_PORT:8085}
+
+spring:
+  application:
+    name: loan-deal-server
+  profiles:
+    default: ${APP_PROFILE:default}
+  config:
+    import: optional:file:.env[.properties]
+  cloud:
+    kubernetes:
+      loadbalancer:
+        mode: service
+      discovery:
+        enabled: true
+      reload:
+        enabled: true
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate  # В зависимости от потребностей
+    show-sql: true  # Для отображения SQL-запросов
+    open-in-view: false
+
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    driver-class-name: org.postgresql.Driver
+
+  kafka:
+    producer:
+      topics:
+        deal-status-agreed: deal.status.agreed
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+      acks: all
+      properties:
+        idempotence: true
+        request-timeout: 10000
+        retries: 3
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: INFO
+    org:
+      springframework:
+        orm:
+          jpa: INFO
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: INFO

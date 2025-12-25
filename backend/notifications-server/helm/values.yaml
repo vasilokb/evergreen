@@ -1,0 +1,32 @@
+serviceName: notifications-server
+namespace: test
+replicaCount: 1
+revisionHistoryLimit: 3
+image:
+  repository: cr.yandex/crpqhm9qhte79o09rkl7/notifications-server/notifications-server
+  tag: test
+  imagePullPolicy: Always
+containerPort: 8080
+configMapName: notifications-config
+secretName: notifications-postgres-secret
+imagePullSecret: yandex
+postgres:
+  configMapName: postgresql-config
+  db: bm90aWZpY2F0aW9uc19kYg==  # (декодировано: notifications_db)
+  user: bm90aWZpY2F0aW9uc191c2Vy  # (декодировано: notifications_user)
+  password: c2VjdXJlX3Bhc3N3b3JkMTIz  # (декодировано: secure_password123)
+service:
+  type: NodePort
+  port: 8080
+  targetPort: 8080
+  nodePort: 30017
+kafka:
+  bootstrapServers: kafka-0.kafka.dev.svc.cluster.local:9092
+env:
+- name: logging.file.name
+  valueFrom:
+    configMapKeyRef:
+      name: loandeal-config
+      key: logging.file.name
+- name: logging.config
+  value: file:/app/logback spring.xml

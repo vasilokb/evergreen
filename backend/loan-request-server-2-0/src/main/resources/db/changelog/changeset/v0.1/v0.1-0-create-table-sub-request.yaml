@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-0-create-table-sub-request
+      author: Alex Grigorev
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              schemaName: public
+              tableName: sub_request
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_sub_request
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: sub_request_id
+                  type: VARCHAR(255)
+              - column:
+                  name: request_id
+                  type: UUID
+              - column:
+                  name: taken_amount
+                  type: DECIMAL
+              - column:
+                  name: create_date
+                  type: timestamp
+              - column:
+                  name: close_date
+                  type: timestamp
+              - column:
+                  constraints:
+                    nullable: false
+                  name: status_update_date
+                  type: timestamp
+              - column:
+                  name: sub_request_status
+                  type: VARCHAR(255)
+            tableName: sub_request
+        - addForeignKeyConstraint:
+            baseColumnNames: request_id
+            baseTableName: sub_request
+            constraintName: FK_SUB_REQUEST_ON_REQUEST
+            referencedColumnNames: request_id
+            referencedTableName: loan_request

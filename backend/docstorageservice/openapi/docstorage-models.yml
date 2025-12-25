@@ -1,0 +1,14 @@
+components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    MessageResponseDto:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Сообщение для ответа

@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-account_role-table
+      author: Tatarinov Anton
+      changes:
+        - createTable:
+            tableName: account_role
+            columns:
+              - column:
+                  name: account_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_default
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_deleted
+                  type: boolean
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: account_role
+            columnNames: account_id, role_id
+            constraintName: pk_account_id_role_id

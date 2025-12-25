@@ -1,0 +1,649 @@
+components:
+  schemas:
+    LoanRequestIdDto:
+      title: Loan Request Id Dto
+      description: Идентификатор заявки на кредит.
+      type: object
+      properties:
+        loanRequestId:
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      required:
+        - loanRequestId
+
+    ClientIdDto:
+      title: Client Id Dto
+      description: Идентификатор клиента.
+      type: object
+      properties:
+        clientId:
+          description: Идентификатор клиента
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+      required:
+        - clientId
+
+    ChannelNotificationDto:
+      title: Channel Notification Dto
+      description: Форма для получения почты и номера телефона
+      type: object
+      properties:
+        clientId:
+          description: Client id
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        recipient:
+          description: Почта клиента
+          type: string
+          pattern: ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$
+          example: 'email@mail.com'
+        phoneNumber:
+          description: номер телефона клиента
+          type: string
+          example: "+73536402326"
+      required:
+        - recipient
+        - phoneNumber
+        - clientId
+
+    LimitUpdateRequestDto:
+      title: Limit Update Request Dto
+      description: Dto для запуска Саги 1.2 Limit Update.
+      type: object
+      properties:
+        requestId:
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        mainRequestId:
+          description: Номер главной заявки
+          type: string
+          example: '1752563103026'
+        takenAmount:
+          description: Запрашиваемая сумма
+          type: int
+          example: 3500000
+      required:
+        - requestId
+        - mainRequestId
+        - takenAmount
+
+    PendingSagaResponseDto:
+      title: Pending Saga Response Dto
+      description: Информация о инициализированной саге.
+      type: object
+      properties:
+        sagaId:
+          description: Идентификатор саги
+          type: string
+          format: uuid
+          example: '153882e0-0584-413e-949c-079283cfa9e1'
+        status:
+          description: Статус состояния саги
+          type: string
+          example: 'PENDING'
+        scenarioType:
+          description: Тип сценария саги
+          type: string
+          example: 'LIMIT_APPROVAL'
+        initiator:
+          description: Инициатор создания саги
+          type: string
+          example: 'HTTP'
+        createdAt:
+          description: Дата создания саги
+          type: string
+          format: date-time
+          example: '2025-07-03 09:14:03'
+
+    UpdateStatusesDto:
+      type: object
+      description: DTO для обновления статуса заявок
+      properties:
+        loanRequestId:
+          type: array
+          description: Список идентификаторов заявок
+          nullable: false
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+          example:
+            - "550e8400-e29b-41d4-a716-446655440000"
+        status:
+          type: string
+          description: Новый статус заявки
+          nullable: false
+          minLength: 1
+          example: "REJECTED_BY_BANK_INITIATIVE"
+      required:
+        - status
+        - loanRequestId
+
+    MessageResponseDto:
+      title: Message Response Dto
+      description: Схема сообщения успешных ответов.
+      type: object
+      properties:
+        message:
+          title: message
+          description: Описание ответа
+          type: string
+          readOnly: true
+
+    SubRequestAutofillDto:
+      title: Sub Request Autofill Dto
+      type: object
+      properties:
+        nameClient:
+          type: string
+          description: Сокращенное наименование Клиента
+          example: "ООО Ромашка"
+        innClient:
+          type: string
+          description: Идентификационный номер налогоплательщика (ИНН) клиента
+          example: "7701234567"
+        ogrnClient:
+          type: string
+          description: Основной государственный регистрационный номер (ОГРН) клиента
+          example: "1234567890123"
+        formOwnership:
+          type: string
+          description: Полное наименование формы собственности
+          example: "Общество с ограниченной ответственностью"
+        okvedClient:
+          type: string
+          description: Код по классификатору видов экономической деятельности
+          example: "62.01"
+        approvedAmount:
+          type: number
+          format: decimal
+          description: Одобренная сумма (лимит) кредита
+          example: 10000000.00
+        remainingAmount:
+          type: number
+          format: decimal
+          description: Остаток по лимиту
+          example: 5000000.00
+        approvedRate:
+          type: number
+          format: decimal
+          description: Одобренная процентная ставка
+          example: 13.00
+
+
+    LimitWithClientInfoResponseDto:
+      title: Limit With Client Info Response Dto
+      description: Сообщение для notification
+      type: object
+      properties:
+        recipient:
+          type: string
+          description: Получатель данных
+        requestId:
+          type: string
+          format: uuid
+          description: UUID заявки
+        mainRequestId:
+          type: integer
+          format: int64
+          description: Основной ID заявки
+        nameClient:
+          type: string
+          description: Имя клиента
+        status:
+          type: string
+          description: Статус заявки
+        decisionValidUntil:
+          type: string
+          format: date-time
+          description: Срок действия решения
+
+    LimitExpirationNotificationRequestDto:
+      title: Limit Expiration Notification Request Dto
+      description: Список заявок для наполнения тела сообщения для notification
+      type: object
+      properties:
+        loanRequestId:
+          type: string
+          format: uuid
+          description: UUID заявки на кредит
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        decisionValidUntil:
+          type: string
+          format: date-time
+          description: Срок действия решения по лимиту
+          example: "2025-01-31T23:59:59+03:00"
+      required:
+        - loanRequestId
+        - decisionValidUntil
+
+    UpdateStatusRequestDto:
+      title: Update Status Request Dto
+      description: Обновленный статус заявки
+      type: object
+      properties:
+        decisionStatus:
+          description: Статус заявки
+          type: string
+          example: 'APPROVED'
+        loanRequestId:
+          description: Идентификатор заявки
+          type: string
+          format: uuid
+          example: '153882e0-0584-413e-949c-079283cfa9e1'
+
+    CurrentAccountInfoResponseDto: #EP 6.8.3 Получение информации по счету клиента
+      title: Current Account Info Response Dto
+      description:  Информация по расчетному счету клиента (UUID клиента, БИК банка, SWIFT-код)
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор клиента
+          example: "71f5135e-fb46-415c-b4cf-bbb9be5692d"
+        bic:
+          type: string
+          description: БИК
+          example: "044525225"
+        swiftCode:
+          type: string
+          description: SWIFT-код
+          example: "EVGRRUMS"
+      required:
+        - clientId
+        - bic
+        - swiftCode
+
+    LimitSpecificInfoResponseDto: #EP 6.8.2 Получение информации по лимиту
+      title: Limit Specific Info Response Dto
+      description: Информация по кредитному лимиту (сумма, срок, ставка и идентификатор заявки)
+      type: object
+      properties:
+        loanRequestId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор заявки на кредит
+          example: "dde36080-a922-4a1d-981c-6a3bb7d7be30"
+        approvedAmount:
+          type: number
+          format: double
+          description: Одобренная сумма кредита
+          example: 10000000.00
+        approvedTermMonths:
+          type: integer
+          format: int32
+          description: Одобренный срок кредита (в месяцах)
+          example: 12
+        approvedRate:
+          type: number
+          format: double
+          description: Одобренная процентная ставка
+          example: 13.00
+      required:
+        - loanRequestId
+        - approvedAmount
+        - approvedTermMonths
+        - approvedRate
+
+    SubRequestInfoResponseDto: #ЕР 6.8.5 Получение информации о заявке на кредит ЮЛ
+      title: Sub Request Info Response Dto
+      description: Данные по дочерней заявке для EP 6.8
+      type: object
+      required:
+        - takenAmount
+        - description
+      properties:
+        takenAmount:
+          description: Запрашиваемая сумма по траншу
+          type: number
+          example: 10000000.00
+        description:
+          description: Цель финансирования
+          type: string
+          example: "Пополнение оборотных средств"
+
+    LoanDealInfoResponseDto: #EP 6.8.1 Получение данных по сделке
+      title: Loan Deal Info Response Dto
+      description: Данные по сделке конкретного клиента для EP 6.8
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            type: string
+          description: Содержимое шаблонов документов
+          example:
+            - "Банк EVERGREEN, именуемый в дальнейшем «Банк»..."
+            - "Содержимое вторго шаблона..."
+            - "Содержимое третьего шаблона..."
+        createDate:
+          type: string
+          format: date-time
+          description: Дата и время создания сделки
+          example: "2025-10-19 12:34:56"
+        creditNumber:
+          type: string
+          description: Идентификатор кредитного договора
+          example: "EVG-0101-0001-001"
+        termTranche:
+          type: integer
+          format: int32
+          description: Срок транша на кредит
+          example: 12
+        limitId:
+          type: string
+          format: uuid
+          description: Индификатор лимита по главной заявке
+          example: "650e8432-e41b-96d4-a716-557788440000"
+        curAccountId:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор расчетного счета
+          example: "71f5135e-fb46-415c-b4cf-bbb9be5692d"
+        managerId:
+          type: string
+          format: uuid
+          description: Идентификатор менеджера закрепленного за клиентом
+          example: "550e8400-e29b-41d4-a716-446655440012"
+        subRequestId:
+          type: string
+          description: Уникальный номер дочерней заявки
+          example: "1110000010003"
+        curAccId:
+          type: string
+          description: Номер расчетного счета клиента
+          example: "40702810700035964668"
+      required:
+        - content
+        - createDate
+        - creditNumber
+        - termTranche
+        - limitId
+        - curAccountId
+        - managerId
+        - subRequestId
+        - curAccId
+
+    CreateDealDocumentsDto: #EP 6.8 Формирование и просмотр документов о сделке
+      title: Create Deal Documents Dto
+      description: Агрегированные данные из различных MS для формирования пакета документов
+      type: object
+      allOf:
+        - $ref: 'orchestrator-models.yaml#/components/schemas/CurrentAccountInfoResponseDto'
+        - $ref: 'orchestrator-models.yaml#/components/schemas/LimitSpecificInfoResponseDto'
+        - $ref: 'orchestrator-models.yaml#/components/schemas/SubRequestInfoResponseDto'
+        - $ref: 'orchestrator-models.yaml#/components/schemas/LoanDealInfoResponseDto'
+
+    ClientEmailResponseDto:
+      title: ClientEmailResponseDto
+      type: object
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        nameClient:
+          type: string
+          example: "ООО 'ИТехнологии'"
+        clientId:
+          type: string
+          format: uuid
+          description: Идентификатор клиента, которому создается заявка на кредит
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        mainRequestId:
+          type: integer
+          format: int64
+          example: 111000001000
+        status:
+          type: string
+          example: "APPROVED"
+        recipient:
+          type: string
+          format: email
+          example: "client@example.com"
+
+    SubRequestIdDto: #EP 6.12 Получение e-mail через оркестратор для Kafka
+      title: Sub Request Id Dto
+      type: object
+      required:
+        - subRequestId
+      properties:
+        subRequestId:
+          description: Уникальный номер дочерней заявки
+          type: string
+          pattern: ^[0-9]+-[0-9]{1,3}$
+          example: '111580011-2'
+
+    GetRequestsFilterRequestDto: #EP 4.14 Входные query параметры для фильтрации
+      title: GetRequestsFilterRequestDto
+      description: Query параметры для дальнейшей передачи в MS LoanRequest через FeignClient
+      type: object
+      properties:
+        mainRequestId:
+          type: string
+          description: Номер основной заявки
+          example: '111000001000'
+        nameClient:
+          type: string
+          description: Сокращенное имя клиента
+          example: 'ООО «ИТекстиль»'
+        innClient:
+          type: string
+          description: ИНН клиента
+          pattern: '^[0-9]{10}$|^[0-9]{12}$'
+          example: '1234567890'
+        amount:
+          type: number
+          description: Запрашиваемая сумма
+          example: 50000000
+        termMonths:
+          type: integer
+          description: Срок кредита в месяцах
+          example: 24
+        purposeId:
+          type: integer
+          description: Идентификатор цели финансирования
+          minimum: 1
+          example: 1
+        statusId:
+          type: integer
+          description: Идентификатор статуса заявки
+          minimum: 1
+          example: 1
+        createDateFrom:
+          type: string
+          format: date
+          description: Дата создания заявки (для указания диапазона "от")
+          example: '2004-10-19'
+        createDateTo:
+          type: string
+          format: date
+          description: Дата создания заявки (для указания диапазона "до")
+          example: '2004-10-20'
+        page:
+          type: integer
+          description: Номер страницы
+          minimum: 1
+          default: 1
+          example: 1
+        pageSize:
+          type: integer
+          description: Количество записей на странице (20/40/60)
+          minimum: 20
+          maximum: 60
+          default: 20
+          example: 20
+
+    LoanRequestInfoItem: #EP 4.15 DTO для получаемого в ответе из массива данных объекта
+      title: LoanRequestInfoItem
+      description: Структура объекта который приходит в массиве
+      type: object
+      properties:
+        requestId:
+          description: Уникальный идентификатор главной заявки
+          type: string
+          example: "84f3ee04-96f1-4c9c-993c-3ca3bf0907d1"
+        mainRequestId:
+          description: Номер основной заявки
+          type: string
+          example: "111000001000"
+        nameClient:
+          description: Сокращенное имя клиента
+          type: string
+          example: 'ООО «ИТекстиль»'
+        innClient:
+          description: ИНН клиента
+          type: string
+          example: "1234567890"
+        amount:
+          description: Запрашиваемая сумма
+          type: number
+          format: int32
+          example: "50000000"
+        termMonths:
+          description: Срок кредита в месяцах
+          type: integer
+          example: 24
+        purposeId:
+          description: Идентификатор цели финансирования
+          type: integer
+          example: 1
+        createDate:
+          description: Дата создания заявки
+          type: string
+          format: date
+          example: "2004-10-19"
+        statusId:
+          description: Идентификатор статуса заявки
+          type: integer
+          example: 1
+
+    LoanRequestInfoResponseDto: #EP 4.15 Получение информации о заявках на кредит ЮЛ (с фильтрацией)
+      title: LoanRequestInfoResponseDto
+      description: Информация о заявках клиента на кредит ЮЛ с фильтрацией и пагинацией
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: 'orchestrator-models.yaml#/components/schemas/LoanRequestInfoItem'
+        totalItems:
+          description: Общее количество записей
+          type: integer
+          example: 125
+        totalPages:
+          description: Общее количество страниц
+          type: integer
+          example: 7
+        page:
+          description: Номер страницы
+          type: integer
+          example: 1
+        pageSize:
+          description: Количество записей на странице (20/40/60)
+          type: integer
+          format: int32
+          example: 20
+
+    GetRequestsResponseItem: #EP 4.14 DTO для возвращаемого в ответе массива данных объекта
+      title: GetRequestsResponseItem
+      description: Структура объекта который возвращается в массиве
+      type: object
+      properties:
+        requestId:
+          description: Уникальный идентификатор главной заявки
+          type: string
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        mainRequestId:
+          description: Номер основной заявки
+          type: string
+          example: '111000001000'
+        nameClient:
+          description: Сокращенное имя клиента
+          type: string
+          example: 'ООО «ИТекстиль»'
+        innClient:
+          description: ИНН клиента
+          type: string
+          example: '3664069315'
+        amount:
+          description: Запрашиваемая сумма
+          type: number
+          format: int32
+          example: '50000000'
+        termMonths:
+          description: Срок кредита в месяцах
+          type: integer
+          example: 24
+        purposeId:
+          description: Идентификатор цели финансирования
+          type: integer
+          example: 1
+        createDate:
+          description: Дата создания заявки
+          type: string
+          format: date
+          example: '2004-10-19'
+        loanRequestId:
+          description: Идентификатор заявки на кредит
+          type: string
+          format: uuid
+          example: '84f3ee04-96f1-4c9c-993c-3ca3bf0907d1'
+        statusId:
+          description: Идентификатор статуса заявки
+          type: integer
+          example: 1
+        approvedAmount:
+          description: Одобренная сумма кредита
+          type: integer
+          format: int32
+          example: 10000000
+        approvedTermMonths:
+          description: Одобренный срок кредита в месяцах
+          type: integer
+          format: smallint
+          example: 24
+      required:
+        - requestId
+        - mainRequestId
+        - nameClient
+        - innClient
+        - amount
+        - termMonths
+        - purposeId
+        - createDate
+        - statusId
+
+    GetRequestsResponseDto: #EP 4.14 Реестр заявок и использование фильтрации
+      title: GetRequestsResponseDto
+      description: Агрегированные данные из MS LoanRequest и MS Limit с фильтрацией и пагинацией
+      type: object
+      properties:
+        loanRequestData:
+          type: array
+          items:
+            $ref: 'orchestrator-models.yaml#/components/schemas/GetRequestsResponseItem'
+        totalItems:
+          description: Общее количество записей
+          type: integer
+          example: 125
+        totalPages:
+          description: Общее количество страниц
+          type: integer
+          example: 7
+        page:
+          description: Номер страницы
+          type: integer
+          example: 1
+        pageSize:
+          description: Количество записей на странице (20/40/60)
+          type: integer
+          format: int32
+          example: 20

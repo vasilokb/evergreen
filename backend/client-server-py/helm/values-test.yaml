@@ -1,0 +1,9 @@
+postgres:
+  port: 5432
+  host: postgresql-service.test
+
+image:
+  tag: test
+
+service:
+  nodePort: 30072

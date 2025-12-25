@@ -1,0 +1,73 @@
+server:
+  port: ${CLIENT_SERVER_PORT:8080}
+
+spring:
+  application:
+    name: client-server
+  config:
+    import: optional:file:.env[.properties]
+  cloud:
+    kubernetes:
+      loadbalancer:
+        mode: service
+      discovery:
+        enabled: true
+      reload:
+        enabled: true
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  liquibase:
+    enabled: false
+    drop-first: false
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    prometheus:
+      enabled=true:
+  metrics:
+    export:
+      prometheus:
+        enabled=true:
+
+logging:
+  level:
+    com:
+      local:
+        resource-service: INFO
+    org:
+      springframework:
+        orm:
+          jpa: INFO
+          jpa.JpaTransactionManager: DEBUG
+          transaction: INFO
+          transaction.interceptor: INFO
+
+kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka-0.kafka.dev.svc.cluster.local:9092}  # Адрес Kafka в кластере
+  producer:
+    retries: 3
+    retry-backoff-ms: 2000
+    max-block-ms: 30000
+  headers:
+    service-source: MS Client
+  topic: infoClient
+
+auth:
+  jwt-filter:
+    disabled: false
+  host: ${AUTHORIZATION_SERVER_HOST:authorization-server.dev.svc.cluster.local}
+  port: ${AUTHORIZATION_SERVER_PORT:8080}
+  token-validation-url: ${TOKEN_VALID_URL:http://authorization-server.test.svc.cluster.local:8080/api/auth/v1.0/token/validate}

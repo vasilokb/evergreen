@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_columns_to_auth_source
+      author: Tatarinov Anton
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: account_id
+            baseTableName: auth_source
+            referencedColumnNames: id
+            referencedTableName: account
+            constraintName: fk_auth_source_account_id

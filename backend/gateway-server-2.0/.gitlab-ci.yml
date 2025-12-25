@@ -1,0 +1,7 @@
+include:
+  - project: "Laboratory/Evergreen/CICD_TEMPLATES"
+    ref: test
+    file: "Templates/base-service-template.yml"
+
+variables:
+  APP_NAME: "gateway-server-2-0"

@@ -1,0 +1,39 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+
+        // Резервный репозиторий для плагинов
+        maven {
+            name = "fallback-local-nexus-plugin"
+            url = uri("http://172.17.1.117:8081/repository/gradle-plugins-proxy/")
+            allowInsecureProtocol = true
+        }
+    }
+}
+
+rootProject.name = "currentaccount-server"
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        maven {
+            name = "mavennexus"
+            url = uri("https://nexus.astondevs.ru/repository/maven-central-proxy/")
+            credentials {
+                username = System.getenv("Nexus_user") ?: ""
+
+                password = System.getenv("Nexus_pass") ?: ""
+            }
+            allowInsecureProtocol = true
+        }
+
+        // Резервный репозиторий
+        maven {
+            name = "fallback-local-nexus"
+            url = uri("http://172.17.1.117:8081/repository/maven-central-proxy/")
+            allowInsecureProtocol = true
+        }
+
+    }
+}
+

@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-employee-manager-relation
+      author: Dmitry Pavlukov
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: manager_id
+            baseTableName: employee
+            referencedColumnNames: id
+            referencedTableName: employee
+            constraintName: fk_employee_manager_id

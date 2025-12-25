@@ -1,0 +1,28 @@
+spring:
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db.test-changelog/db.test-changelog.yaml
+    user: test
+    password: test
+
+  datasource:
+    username: test
+    password: test
+    name: loan-request-test
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          orchestrator-server:
+            url: http://localhost:8070
+          limit-server:
+            url:
+              http://localhost:8072
+

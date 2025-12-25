@@ -1,0 +1,43 @@
+components:
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Некорректный запрос. Проверьте параметры"
+    NotFound:
+      description: Данные не найдены
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Данные не найдены"
+    InternalServerError:
+      description: Ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Ошибка сервера. Повторите попытку позже"
+    UnprocessableEntity:
+      description: Ошибка валидации
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDto'
+          example:
+            message: "Некорректный запрос. Проверьте корректность статуса"
+  schemas:
+    ErrorDto:
+      description: Информация об ошибке
+      type: object
+      properties:
+        message:
+          description: Описание ошибки
+          type: string
+          readOnly: true

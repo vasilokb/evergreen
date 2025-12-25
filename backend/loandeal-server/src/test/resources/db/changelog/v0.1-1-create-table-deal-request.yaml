@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: v0.1-1-create-table-deal-request-2025-03-28
+      author: Ivan Pavlyuk
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            tableExists:
+              tableName: deal_request
+      changes:
+        - createTable:
+            tableName: deal_request
+            remarks: Таблица содержит данные по главной заявке клиента
+            columns:
+              - column:
+                  name: sub_request_id
+                  type: bigint
+                  constraints:
+                    primaryKey: true
+                  remarks: Уникальный номер дочерней заявки
+              - column:
+                  name: main_request_id
+                  type: int8
+                  constraints:
+                    nullable: false
+                  remarks: Номер основной заявки
+              - column:
+                  name: taken_amount
+                  type: decimal(15,2)
+                  constraints:
+                    nullable: false
+                  remarks: Запрашиваемая сумма по траншу
+              - column:
+                  name: purpose
+                  type: varchar(128)
+                  constraints:
+                    nullable: false
+                  remarks: Цель финансирования
+              - column:
+                  name: name_client
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: Сокращенное имя клиента
+              - column:
+                  name: inn_client
+                  type: varchar(12)
+                  constraints:
+                    nullable: false
+                  remarks: ИНН клиента
+              - column:
+                  name: form_ownership
+                  type: varchar(128)
+                  constraints:
+                    nullable: false
+                  remarks: Форма собственности
+              - column:
+                  name: ogrn_client
+                  type: varchar(15)
+                  constraints:
+                    nullable: false
+                  remarks: ОГРН клиента
+              - column:
+                  name: okved_client
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  remarks: ОКВЭД

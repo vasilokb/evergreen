@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-login_attempt-table
+      author: Dmitry Pavlukov
+      changes:
+        - createTable:
+            tableName: login_attempt
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_login_attempt_id
+                    nullable: false
+              - column:
+                  name: account_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: auth_source_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_successful
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false

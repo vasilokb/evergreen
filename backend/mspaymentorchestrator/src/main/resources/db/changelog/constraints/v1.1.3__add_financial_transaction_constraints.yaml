@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_financial_transaction_constraints
+      author: Pyshkov Konstantin
+      changes:
+        - addForeignKeyConstraint:
+            baseTableSchemaName: public
+            baseTableName: financial_transaction
+            baseColumnNames: order_id
+            referencedTableSchemaName: public
+            referencedTableName: payment_order
+            referencedColumnNames: id
+            constraintName: fk_financial_transaction_order_id
+            deferrable: false
+            initiallyDeferred: false
+            onDelete: RESTRICT
+            onUpdate: RESTRICT
+            validate: true
+
+        - sql:
+            sql: >
+              ALTER TABLE financial_transaction
+              ADD CONSTRAINT chk_financial_transaction_status_values
+              CHECK (status IN ('NEW', 'PENDING', 'COMPLETED', 'FAILED', 'ROLLBACK_FAILED', 'ERROR'))

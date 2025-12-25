@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_table_position
+      author: Maksim Piva
+      changes:
+        - dropTable:
+            tableName: position

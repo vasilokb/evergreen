@@ -1,0 +1,62 @@
+stages:
+  - build and push image
+  - deploy
+
+.rules:
+  deploy:
+    - if: $CI_COMMIT_BRANCH == 'test'
+
+BuildAndPushImage:
+  stage: build and push image
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  variables:
+    DOCKERFILE_PATH: ${CI_PROJECT_DIR}/Dockerfile
+    CONTEXT_PATH: ${CI_PROJECT_DIR}
+    IMAGE_TAG: test 
+    REGISTRY_MIRROR: "nexus.astondevs.ru:5005"
+    IMAGE_NAME: ${CI_PROJECT_NAME}
+  script:
+    - |
+      cat > /kaniko/.docker/config.json <<EOF
+      {
+        "auths": {
+          "${AND_DOCKER_REGISTRY_NAME}": {
+            "auth": "$(printf "%s:%s" "${AND_REGESTRY_USER_RW}" "${AND_DOCKER_REGISTRY_RW_PASS}" | base64 | tr -d '\n')"
+          }
+        }
+      }
+      EOF
+    - /kaniko/executor
+      --cache=false
+      --single-snapshot
+      --snapshot-mode=redo
+      --context "${CONTEXT_PATH}"
+      --dockerfile "$DOCKERFILE_PATH"
+      --registry-mirror "$REGISTRY_MIRROR"
+      --destination "${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_NAME}/${IMAGE_NAME}:${IMAGE_TAG}"
+  rules:
+    - !reference [".rules", "deploy"]
+
+Deploy:
+  stage: deploy
+  image: dtzar/helm-kubectl:3.16.0
+  needs:
+    - BuildAndPushImage
+  before_script:
+    - mkdir -p /root/.kube
+    - echo "${KUBE_CONFIG}" > /root/.kube/config
+    - chmod 600 /root/.kube/config
+    - cd ./helm
+  script:
+    - helm upgrade "client-server-py-helm-test" ./
+      --set  postgres.database="$PG_CLIENT_DB_NAME"
+      --set  postgres.user="$PG_CLIENT_DB_USER"
+      --set  postgres.password="$PG_CLIENT_DB_PASSWORD"
+      --install
+      --values ./values-base.yaml
+      --values ./values-test.yaml
+      --namespace test
+  rules:
+    - !reference [".rules", "deploy"]
